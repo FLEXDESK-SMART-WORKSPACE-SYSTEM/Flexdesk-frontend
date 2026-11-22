@@ -254,7 +254,7 @@
           <div class="heading">
             <div class="eyebrow">HOT DESK BOOKING</div>
             <h1 id="formTitle">Select Your Workspace</h1>
-            <p>Choose a location, floor, bay, and time. We’ll show a live mock availability map for your search.</p>
+            <p>Choose a location, floor, bay, and time. Weâ€™ll show live PostgreSQL availability for your search.</p>
           </div>
           <form id="bookingForm" novalidate>
             <div class="form-grid">
@@ -320,8 +320,8 @@
               </section>
             </div>
             <div class="form-actions">
-              <button class="btn btn-outline" type="button" id="formBack">← Back</button>
-              <button class="btn btn-primary" type="submit" id="checkAvailability" disabled>✓ Check Availability</button>
+              <button class="btn btn-outline" type="button" id="formBack">â† Back</button>
+              <button class="btn btn-primary" type="submit" id="checkAvailability" disabled>âœ“ Check Availability</button>
             </div>
             <p class="form-status" id="formStatus" aria-live="polite">Select a location, floor, and bay to continue.</p>
           </form>
@@ -352,16 +352,16 @@
               </div>
               <div class="count" id="availabilityCount" aria-live="polite"></div>
               <div class="map-actions" aria-label="Map controls">
-                <button class="tool-btn" type="button" id="zoomOut" aria-label="Zoom out">−</button>
+                <button class="tool-btn" type="button" id="zoomOut" aria-label="Zoom out">âˆ’</button>
                 <button class="tool-btn" type="button" id="zoomIn" aria-label="Zoom in">+</button>
                 <button class="tool-btn wide" type="button" id="resetView">Reset</button>
                 <button class="tool-btn wide" type="button" id="fitWidth">Fit width</button>
                 <select id="layoutSelect" class="layout-select" aria-label="Floor-plan arrangement">
-                  <option value="layout-a">Layout 1 · West cafeteria</option>
-                  <option value="layout-b">Layout 2 · East cafeteria</option>
+                  <option value="layout-a">Layout 1 Â· West cafeteria</option>
+                  <option value="layout-b">Layout 2 Â· East cafeteria</option>
                 </select>
                 <div class="area-toggle">
-                  <button class="tool-btn wide" type="button" id="areaLegendToggle" aria-expanded="false">Area types ▾</button>
+                  <button class="tool-btn wide" type="button" id="areaLegendToggle" aria-expanded="false">Area types â–¾</button>
                   <div class="area-legend" id="areaLegend" hidden>
                     <h3>Area types</h3>
                     <div class="area-legend-grid">
@@ -382,7 +382,7 @@
           </div>
 
           <div id="mapViewport" class="viewport" aria-label="Scrollable floor map. Drag the map to pan; use plus and minus to zoom.">
-            <div id="mapLoading" class="map-loading" hidden><div><i class="spinner"></i>Checking mock availability…</div></div>
+            <div id="mapLoading" class="map-loading" hidden><div><i class="spinner"></i>Checking live availabilityâ€¦</div></div>
             <svg id="floorPlan" class="floor-svg" role="group" aria-label="Interactive CAD-style office floor plan"></svg>
             <div class="minimap" id="minimap" aria-label="Floor-plan minimap; drag the blue window to pan">
               <svg id="minimapSvg" viewBox="0 0 4800 1600" role="img" aria-label="Minimap"></svg>
@@ -391,7 +391,7 @@
           <div class="map-bottom">
             <div class="selection-bar" id="selectionSummary" aria-live="polite"><strong>No workspaces selected.</strong> Choose an available desk or room.</div>
             <div class="bottom-actions">
-              <button class="btn btn-outline" type="button" id="mapBack">← Back</button>
+              <button class="btn btn-outline" type="button" id="mapBack">â† Back</button>
               <button class="btn btn-primary" type="button" id="bookNow" disabled>Book Now</button>
             </div>
           </div>
@@ -408,7 +408,7 @@
   <dialog id="confirmDialog" aria-labelledby="confirmTitle">
     <div class="modal-content">
       <h2 id="confirmTitle">Confirm booking</h2>
-      <p>Review your mock booking details before confirming.</p>
+      <p>Review your live booking details before confirming.</p>
       <dl class="confirm-list" id="confirmDetails"></dl>
       <p class="booking-feedback" id="bookingFeedback" role="status" aria-live="polite"></p>
       <div class="modal-actions">
@@ -487,14 +487,14 @@
       { id: "reception", name: "Reception", type: "amenity", desc: "Visitor check-in and reception counter." },
       { id: "waiting", name: "Waiting Area", type: "amenity", capacity: 12, desc: "Visitor seating area, capacity 12." },
       { id: "open", name: "Open Workspace / Hot Desk Area", type: "work", desc: "Six individually selectable desk zones with 200 work seats." },
-      { id: "cabins", name: "Manager Cabins · A1 / A2 / A3 / Executive", type: "work", capacity: 1, desc: "Enclosed administrative and manager offices." },
-      { id: "meeting", name: "Meeting Rooms · AGNI / AZURE / ABHYAS / ALPHA / ANALOG", type: "meeting", capacity: 8, desc: "Distributed named meeting rooms with varying capacities." },
+      { id: "cabins", name: "Manager Cabins Â· A1 / A2 / A3 / Executive", type: "work", capacity: 1, desc: "Enclosed administrative and manager offices." },
+      { id: "meeting", name: "Meeting Rooms Â· AGNI / AZURE / ABHYAS / ALPHA / ANALOG", type: "meeting", capacity: 8, desc: "Distributed named meeting rooms with varying capacities." },
       { id: "conference", name: "Conference Room", type: "meeting", capacity: 18, desc: "Conference suite with seating for 18." },
       { id: "focus", name: "Focus Rooms A-01 / A-02 / A-03 / A-04", type: "work", capacity: 2, desc: "Distributed acoustic focus rooms, each for up to two people." },
-      { id: "collab", name: "Collaboration · OPEN INFORMAL MEETING - R4", type: "meeting", capacity: 8, desc: "Informal collaboration area, capacity 8." },
+      { id: "collab", name: "Collaboration Â· OPEN INFORMAL MEETING - R4", type: "meeting", capacity: 8, desc: "Informal collaboration area, capacity 8." },
       { id: "cafeteria", name: "CAFETERIA - 155 SEATING", type: "amenity", capacity: 155, desc: "Cafeteria with 155 seats and four-seat tables." },
-      { id: "pantry", name: "Pantry · Dish Wash · Preparation Area", type: "amenity", desc: "Pantry with dish-wash and food preparation areas." },
-      { id: "washrooms", name: "Washrooms · Male / Female / Universal / Janitor", type: "amenity", desc: "Male, female, universal and janitor washroom facilities." },
+      { id: "pantry", name: "Pantry Â· Dish Wash Â· Preparation Area", type: "amenity", desc: "Pantry with dish-wash and food preparation areas." },
+      { id: "washrooms", name: "Washrooms Â· Male / Female / Universal / Janitor", type: "amenity", desc: "Male, female, universal and janitor washroom facilities." },
       { id: "shower", name: "Shower Room", type: "amenity", desc: "Shower and changing room." },
       { id: "lockers", name: "Locker Area", type: "amenity", capacity: 40, desc: "Personal lockers, capacity 40." },
       { id: "stationery", name: "Stationery Area", type: "service", desc: "Stationery and office supplies." },
@@ -503,15 +503,15 @@
       { id: "server", name: "Server Room", type: "service", desc: "Restricted-access server room." },
       { id: "network", name: "Network Room", type: "service", desc: "Network racks, patch panels and equipment cabinets." },
       { id: "store", name: "Store Room", type: "service", desc: "General office storage." },
-      { id: "electrical", name: "Electrical Room · DB UNIT", type: "service", desc: "Electrical distribution board (DB) room." },
+      { id: "electrical", name: "Electrical Room Â· DB UNIT", type: "service", desc: "Electrical distribution board (DB) room." },
       { id: "security", name: "Security Room", type: "service", desc: "Security operations and monitoring room." },
       { id: "firstaid", name: "First Aid / Medical Room", type: "amenity", desc: "First-aid and private medical room." },
       { id: "recreation", name: "Recreation / Play Zone", type: "amenity", desc: "Recreation and play area." },
       { id: "lounge", name: "Lounge / Breakout Area", type: "amenity", capacity: 16, desc: "Casual lounge and breakout seating, capacity 16." },
-      { id: "lifts", name: "Lift / Elevator · Passenger / Service / Lobby", type: "circulation", desc: "Passenger lifts, service lift and lift lobby." },
-      { id: "stairs", name: "Staircase · UP / DN", type: "circulation", desc: "Fire-rated staircase with up/down route." },
+      { id: "lifts", name: "Lift / Elevator Â· Passenger / Service / Lobby", type: "circulation", desc: "Passenger lifts, service lift and lift lobby." },
+      { id: "stairs", name: "Staircase Â· UP / DN", type: "circulation", desc: "Fire-rated staircase with up/down route." },
       { id: "fire", name: "Fire Exit", type: "circulation", desc: "Marked emergency fire-exit route." },
-      { id: "parking", name: "Parking Area · Entrance", type: "circulation", desc: "Parking is outside this floor. Follow the parking entrance signs." },
+      { id: "parking", name: "Parking Area Â· Entrance", type: "circulation", desc: "Parking is outside this floor. Follow the parking entrance signs." },
       { id: "housekeeping", name: "Housekeeping / Maintenance Room", type: "service", desc: "Housekeeping and maintenance storage." },
       { id: "training", name: "Training Room", type: "meeting", capacity: 24, desc: "Flexible training space with capacity 24." },
       { id: "wellness", name: "Prayer / Wellness Room", type: "amenity", desc: "Quiet prayer and wellness room." },
@@ -525,18 +525,18 @@
     });
     const FLOOR_LAYOUT_CONFIG = {
       "layout-a": {
-        width: PLAN_WIDTH, height: PLAN_HEIGHT, variant: "West cafeteria · A", mirror: false,
+        width: PLAN_WIDTH, height: PLAN_HEIGHT, variant: "West cafeteria Â· A", mirror: false,
         zones: [
-          { prefix: "A", name: "WORK ZONE A · BENCH ROWS", count: 40, cols: 10, x: 95, y: 390, stepX: 80, stepY: 85, arrangement: "benches", tint: "work" },
-          { prefix: "B", name: "WORK ZONE B · 2 × 2 PODS", count: 40, cols: 10, x: 3360, y: 390, stepX: 80, stepY: 85, arrangement: "pods", tint: "work" },
-          { prefix: "C", name: "WORK ZONE C · ANGLED PAIRS", count: 40, cols: 10, x: 3360, y: 1040, stepX: 80, stepY: 85, arrangement: "angled-pairs", tint: "work" },
-          { prefix: "D", name: "WORK ZONE D · BACK-TO-BACK", count: 40, cols: 8, x: 915, y: 380, stepX: 65, stepY: 65, arrangement: "back-to-back", tint: "work" },
-          { prefix: "H", name: "HOT DESK · FLEXIBLE MIXED SEATING", count: 24, cols: 6, x: 1650, y: 990, stepX: 78, stepY: 72, arrangement: "mixed", tint: "work" },
+          { prefix: "A", name: "WORK ZONE A Â· BENCH ROWS", count: 40, cols: 10, x: 95, y: 390, stepX: 80, stepY: 85, arrangement: "benches", tint: "work" },
+          { prefix: "B", name: "WORK ZONE B Â· 2 Ã— 2 PODS", count: 40, cols: 10, x: 3360, y: 390, stepX: 80, stepY: 85, arrangement: "pods", tint: "work" },
+          { prefix: "C", name: "WORK ZONE C Â· ANGLED PAIRS", count: 40, cols: 10, x: 3360, y: 1040, stepX: 80, stepY: 85, arrangement: "angled-pairs", tint: "work" },
+          { prefix: "D", name: "WORK ZONE D Â· BACK-TO-BACK", count: 40, cols: 8, x: 915, y: 380, stepX: 65, stepY: 65, arrangement: "back-to-back", tint: "work" },
+          { prefix: "H", name: "HOT DESK Â· FLEXIBLE MIXED SEATING", count: 24, cols: 6, x: 1650, y: 990, stepX: 78, stepY: 72, arrangement: "mixed", tint: "work" },
           { prefix: "W", name: "WINDOW SEATING", count: 16, cols: 6, x: 4200, y: 1040, stepX: 70, stepY: 80, arrangement: "window", tint: "work" }
         ],
         rooms: [
-          room("CAFETERIA", "CAFETERIA / DINING · 100 SEATS", "Amenity", 100, 75, 80, 800, 270, "cafeteria", "cafeteria", "4-person and 6-person tables"),
-          room("PANTRY-KITCHEN", "PANTRY / KITCHEN", "Amenity", 0, 890, 80, 340, 130, "kitchen", "pantry", "Preparation · dish wash · refrigerator"),
+          room("CAFETERIA", "CAFETERIA / DINING Â· 100 SEATS", "Amenity", 100, 75, 80, 800, 270, "cafeteria", "cafeteria", "4-person and 6-person tables"),
+          room("PANTRY-KITCHEN", "PANTRY / KITCHEN", "Amenity", 0, 890, 80, 340, 130, "kitchen", "pantry", "Preparation Â· dish wash Â· refrigerator"),
           room("AGNI", "MEETING ROOM AGNI", "Meeting Room", 6, 1250, 80, 250, 185, "meeting", "meeting", "6 people"),
           room("AZURE", "MEETING ROOM AZURE", "Meeting Room", 8, 1500, 80, 250, 185, "meeting", "meeting", "8 people"),
           room("ABHYAS", "MEETING ROOM ABHYAS", "Meeting Room", 10, 1750, 80, 270, 185, "meeting", "meeting", "10 people"),
@@ -544,9 +544,9 @@
           room("SERVER-ROOM", "SERVER ROOM", "Service", 0, 75, 1280, 270, 145, "racks", "server", "Restricted access"),
           room("NETWORK-ROOM", "NETWORK ROOM", "Service", 0, 75, 1425, 270, 105, "racks", "network", "Patch panels"),
           room("FOCUS-A-01", "FOCUS ROOM A-01", "Focus Room", 2, 370, 1100, 130, 110, "focus", "focus", "Quiet pod"),
-          room("COLLAB-R4", "OPEN INFORMAL MEETING · R4", "Meeting Room", 8, 520, 1040, 350, 200, "lounge", "collab", "Open collaboration"),
-          room("RECREATION", "RECREATION / PLAY ZONE", "Amenity", 0, 880, 1040, 310, 200, "recreation", "recreation", "Ping-pong · foosball"),
-          room("LOUNGE", "LOUNGE / BREAKOUT", "Amenity", 0, 1200, 1040, 245, 200, "lounge", "lounge", "Sofas · coffee tables"),
+          room("COLLAB-R4", "OPEN INFORMAL MEETING Â· R4", "Meeting Room", 8, 520, 1040, 350, 200, "lounge", "collab", "Open collaboration"),
+          room("RECREATION", "RECREATION / PLAY ZONE", "Amenity", 0, 880, 1040, 310, 200, "recreation", "recreation", "Ping-pong Â· foosball"),
+          room("LOUNGE", "LOUNGE / BREAKOUT", "Amenity", 0, 1200, 1040, 245, 200, "lounge", "lounge", "Sofas Â· coffee tables"),
           room("STATIONERY", "STATIONERY POINT", "Service", 0, 370, 1250, 170, 125, "shelves", "stationery"),
           room("FIRST-AID", "FIRST AID / MEDICAL", "Amenity", 0, 560, 1250, 180, 125, "medical", "firstaid"),
           room("PRAYER", "PRAYER / WELLNESS", "Amenity", 0, 760, 1250, 190, 125, "wellness", "wellness"),
@@ -556,25 +556,25 @@
           room("FOCUS-A-02", "FOCUS ROOM A-02", "Focus Room", 2, 1500, 290, 130, 110, "focus", "focus", "Acoustic pod"),
           room("ANALOG", "MEETING ROOM ANALOG", "Meeting Room", 8, 1640, 80, 250, 185, "meeting", "meeting", "8 people"),
           room("ALPHA", "MEETING ROOM ALPHA", "Meeting Room", 8, 1890, 80, 250, 185, "meeting", "meeting", "8 people"),
-          room("CONF-01", "CONFERENCE ROOM", "Meeting Room", 20, 2145, 80, 350, 185, "conference", "conference", "20 seats · display wall"),
+          room("CONF-01", "CONFERENCE ROOM", "Meeting Room", 20, 2145, 80, 350, 185, "conference", "conference", "20 seats Â· display wall"),
           room("BOARD-ROOM", "BOARD ROOM", "Meeting Room", 16, 3260, 80, 330, 210, "conference", "meeting", "16 seats", "Board Room"),
-          room("VC-ROOM", "VIDEO CONFERENCE ROOM", "Meeting Room", 10, 2505, 80, 260, 185, "meeting", "meeting", "Camera · display"),
-          room("TRAINING", "TRAINING ROOM", "Meeting Room", 30, 2780, 80, 450, 250, "training", "training", "Classroom · 30 people"),
-          room("WASH-MALE", "MALE WASHROOM", "Amenity", 0, 1540, 530, 230, 170, "washroom", "washrooms", "Cubicles · basins"),
-          room("WASH-FEMALE", "FEMALE WASHROOM", "Amenity", 0, 1780, 530, 230, 170, "washroom", "washrooms", "Cubicles · basins"),
+          room("VC-ROOM", "VIDEO CONFERENCE ROOM", "Meeting Room", 10, 2505, 80, 260, 185, "meeting", "meeting", "Camera Â· display"),
+          room("TRAINING", "TRAINING ROOM", "Meeting Room", 30, 2780, 80, 450, 250, "training", "training", "Classroom Â· 30 people"),
+          room("WASH-MALE", "MALE WASHROOM", "Amenity", 0, 1540, 530, 230, 170, "washroom", "washrooms", "Cubicles Â· basins"),
+          room("WASH-FEMALE", "FEMALE WASHROOM", "Amenity", 0, 1780, 530, 230, 170, "washroom", "washrooms", "Cubicles Â· basins"),
           room("WASH-UNIVERSAL", "UNIVERSAL / ACCESSIBLE WC", "Amenity", 0, 1540, 700, 165, 130, "washroom", "washrooms", "Accessible"),
           room("JANITOR", "JANITOR ROOM", "Service", 0, 1715, 700, 145, 130, "cleaning", "washrooms", "Mop sink"),
-          room("SHOWER", "SHOWER / CHANGING", "Amenity", 0, 1870, 700, 220, 130, "shower", "shower", "Cubicles · benches"),
-          room("LIFT-LOBBY", "LIFT LOBBY · PASSENGER 1–4 + SERVICE", "Circulation", 0, 2150, 420, 510, 290, "lift-lobby", "lifts", "Four passenger lifts and service lift"),
-          room("STAIR-NW", "STAIRCASE · UP / DN", "Circulation", 0, 2030, 420, 110, 160, "stairs", "stairs", "North-west fire stair"),
-          room("STAIR-SE", "STAIRCASE · UP / DN", "Circulation", 0, 2690, 530, 125, 175, "stairs", "stairs", "South-east fire stair"),
+          room("SHOWER", "SHOWER / CHANGING", "Amenity", 0, 1870, 700, 220, 130, "shower", "shower", "Cubicles Â· benches"),
+          room("LIFT-LOBBY", "LIFT LOBBY Â· PASSENGER 1â€“4 + SERVICE", "Circulation", 0, 2150, 420, 510, 290, "lift-lobby", "lifts", "Four passenger lifts and service lift"),
+          room("STAIR-NW", "STAIRCASE Â· UP / DN", "Circulation", 0, 2030, 420, 110, 160, "stairs", "stairs", "North-west fire stair"),
+          room("STAIR-SE", "STAIRCASE Â· UP / DN", "Circulation", 0, 2690, 530, 125, 175, "stairs", "stairs", "South-east fire stair"),
           room("RECEPTION", "RECEPTION", "Amenity", 0, 2180, 1280, 320, 150, "reception", "reception", "Main entrance"),
-          room("WAITING-W", "WAITING AREA · WEST", "Amenity", 0, 1870, 1280, 145, 150, "lounge", "waiting", "Visitor seating"),
-          room("WAITING-E", "WAITING AREA · EAST", "Amenity", 0, 2510, 1280, 150, 150, "lounge", "waiting", "Visitor seating"),
-          room("ELECTRICAL", "ELECTRICAL ROOM · DB UNIT", "Service", 0, 2820, 580, 205, 135, "electrical", "electrical", "Distribution panels"),
-          room("STORE", "STORE ROOM", "Service", 0, 2820, 720, 205, 135, "shelves", "store", "Shelving · supplies"),
-          room("PRINT-B", "PRINTING POINT · ZONE B", "Service", 0, 3035, 580, 180, 115, "printer", "printing"),
-          room("PRINT-C", "PRINT / STATIONERY · ZONE C", "Service", 0, 3035, 700, 180, 115, "printer", "printing"),
+          room("WAITING-W", "WAITING AREA Â· WEST", "Amenity", 0, 1870, 1280, 145, 150, "lounge", "waiting", "Visitor seating"),
+          room("WAITING-E", "WAITING AREA Â· EAST", "Amenity", 0, 2510, 1280, 150, 150, "lounge", "waiting", "Visitor seating"),
+          room("ELECTRICAL", "ELECTRICAL ROOM Â· DB UNIT", "Service", 0, 2820, 580, 205, 135, "electrical", "electrical", "Distribution panels"),
+          room("STORE", "STORE ROOM", "Service", 0, 2820, 720, 205, 135, "shelves", "store", "Shelving Â· supplies"),
+          room("PRINT-B", "PRINTING POINT Â· ZONE B", "Service", 0, 3035, 580, 180, 115, "printer", "printing"),
+          room("PRINT-C", "PRINT / STATIONERY Â· ZONE C", "Service", 0, 3035, 700, 180, 115, "printer", "printing"),
           room("CABIN-A1", "MANAGER CABIN A1", "Amenity", 1, 3670, 80, 210, 150, "cabin", "cabins", "Manager office"),
           room("CABIN-A2", "MANAGER CABIN A2", "Amenity", 1, 3885, 80, 210, 150, "cabin", "cabins", "Manager office"),
           room("CABIN-A3", "MANAGER CABIN A3", "Amenity", 1, 4100, 80, 210, 150, "cabin", "cabins", "Manager office"),
@@ -586,18 +586,18 @@
           room("FOCUS-A-04", "FOCUS ROOM A-04", "Focus Room", 2, 4320, 825, 160, 115, "focus", "focus", "Acoustic pod"),
           room("AHU", "AHU / MECHANICAL", "Service", 0, 2820, 870, 205, 115, "mechanical", "ahu", "Air handling"),
           room("HANDWASH", "HAND WASH", "Amenity", 0, 3035, 825, 180, 105, "basins", "handwash", "Shared wash counter"),
-          room("FIRE-EXIT-W", "FIRE EXIT · WEST", "Circulation", 0, 75, 730, 145, 105, "exit", "fire"),
-          room("FIRE-EXIT-E", "FIRE EXIT · EAST", "Circulation", 0, 4580, 730, 145, 105, "exit", "fire"),
-          room("PARKING-ACCESS", "PARKING → BASEMENT", "Circulation", 0, 2550, 1435, 310, 70, "direction", "parking", "External directional label")
+          room("FIRE-EXIT-W", "FIRE EXIT Â· WEST", "Circulation", 0, 75, 730, 145, 105, "exit", "fire"),
+          room("FIRE-EXIT-E", "FIRE EXIT Â· EAST", "Circulation", 0, 4580, 730, 145, 105, "exit", "fire"),
+          room("PARKING-ACCESS", "PARKING â†’ BASEMENT", "Circulation", 0, 2550, 1435, 310, 70, "direction", "parking", "External directional label")
         ]
       },
-      "layout-b": { mirror: true, variant: "East cafeteria · B" }
+      "layout-b": { mirror: true, variant: "East cafeteria Â· B" }
     };
     const state = {
       location: "", floor: "", bay: "", bookingType: "Desk", date: localDate(new Date()),
       from: "09:00", to: "17:00", allDay: false, lunch: false, snacks: false,
       searchTouched: false, attempted: false, selected: new Set(), availability: new Map(), bookedSlots: new Map(),
-      calendarMonth: new Date(), layout: null, zoom: .25, bookings: [], layoutId: "", viewBox: null,
+      calendarMonth: new Date(), layout: null, zoom: .25, layoutId: "", viewBox: null,
       layers: { desks: true, meeting: true, amenity: true, service: true }
     };
     const sessionUser = JSON.parse(sessionStorage.getItem("flexdesk_user") || "null");
@@ -605,31 +605,19 @@
       window.location.replace("/login.html");
       throw new Error("A signed-in employee is required.");
     }
-    const BOOKINGS_STORAGE_KEY = `flexdesk_bookings_${sessionUser.id}`;
     const $ = (selector) => document.querySelector(selector);
     const formScreen = $("#formScreen"), mapScreen = $("#mapScreen");
     const locationInput = $("#locationSearch"), locationOptions = $("#locationOptions");
     const floorSelect = $("#floorSelect"), baySelect = $("#baySelect");
     const fromSelect = $("#fromTime"), toSelect = $("#toTime");
     const form = $("#bookingForm"), plan = $("#floorPlan"), viewport = $("#mapViewport");
-    let toastTimer = 0, locationActiveIndex = -1, panPointer = null, pointers = new Map(), pinchDistance = null;
+    let toastTimer = 0, liveRefreshTimer = 0, locationActiveIndex = -1, panPointer = null, pointers = new Map(), pinchDistance = null;
 
     function localDate(date) {
       return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
     }
     function escapeHtml(value) {
       return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-    }
-    function delay(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
-    function readStoredBookings() {
-      const stored = localStorage.getItem(BOOKINGS_STORAGE_KEY);
-      if (!stored) return [];
-      const bookings = JSON.parse(stored);
-      if (!Array.isArray(bookings)) throw new Error("Saved booking data is invalid.");
-      return bookings;
-    }
-    function saveStoredBookings(bookings) {
-      localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(bookings));
     }
     function timeOptions() {
       return Array.from({ length: 96 }, (_, index) => {
@@ -782,6 +770,9 @@
         ? "Search is ready. Check availability to view the floor map."
         : "Complete the required fields to check availability.";
       showValidation();
+      window.dispatchEvent(new CustomEvent("flexdesk-search-changed", {
+        detail: getSearch()
+      }));
     }
     function renderCalendar() {
       const calendar = $("#calendar");
@@ -790,7 +781,7 @@
       const firstDay = new Date(year, monthIndex, 1).getDay();
       const days = new Date(year, monthIndex + 1, 0).getDate();
       const monthTitle = month.toLocaleDateString(undefined, { month: "long", year: "numeric" });
-      const initial = `<div class="cal-head"><button type="button" class="cal-nav" id="calPrev" aria-label="Previous month">‹</button><h2>${monthTitle}</h2><button type="button" class="cal-nav" id="calNext" aria-label="Next month">›</button></div><div class="cal-grid" role="grid" aria-label="${monthTitle}"><span class="cal-dow weekend">Su</span><span class="cal-dow">Mo</span><span class="cal-dow">Tu</span><span class="cal-dow">We</span><span class="cal-dow">Th</span><span class="cal-dow">Fr</span><span class="cal-dow weekend">Sa</span>`;
+      const initial = `<div class="cal-head"><button type="button" class="cal-nav" id="calPrev" aria-label="Previous month">â€¹</button><h2>${monthTitle}</h2><button type="button" class="cal-nav" id="calNext" aria-label="Next month">â€º</button></div><div class="cal-grid" role="grid" aria-label="${monthTitle}"><span class="cal-dow weekend">Su</span><span class="cal-dow">Mo</span><span class="cal-dow">Tu</span><span class="cal-dow">We</span><span class="cal-dow">Th</span><span class="cal-dow">Fr</span><span class="cal-dow weekend">Sa</span>`;
       let cells = "<span></span>".repeat(firstDay);
       const today = localDate(new Date());
       for (let day = 1; day <= days; day++) {
@@ -821,13 +812,124 @@
       updateValidation();
     }
 
-    // MOCK API LAYER: replace these methods with real fetch calls without changing UI renderers.
-    const mockApi = {
-      async getFloors(location) { await delay(60); return getFloorsForLocation(location); },
-      async getBays(location, floor) { await delay(60); return getBays(location, floor); },
-      async getFloorLayout(location, floor, bay) { await delay(120); return createFloorLayoutConfig(location, floor, bay); },
-      async getAvailability(search, layout) { await delay(650); return createAvailability(search, layout); },
-      async createBooking(search, selectedItems) { await delay(250); return createMockBooking(search, selectedItems); }
+    // Live API backed by PostgreSQL hierarchy and booking records.
+    const liveApiBase = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+      ? `${window.location.protocol}//${window.location.hostname}:8002/api/v1`
+      : "/api/v1";
+    let liveHierarchy = null;
+
+    function normalizeName(value) {
+      return String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    }
+
+    async function liveRequest(path, options = {}, retry = true) {
+      let token = sessionStorage.getItem("flexdesk_token");
+      const response = await fetch(`${liveApiBase}${path}`, {
+        ...options,
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(options.headers || {})
+        }
+      });
+      if (response.status === 401 && token && retry && path !== "/auth/refresh") {
+        const refreshed = await fetch(`${liveApiBase}/auth/refresh`, {
+          method: "POST",
+          credentials: "include"
+        });
+        if (refreshed.ok) {
+          const session = await refreshed.json();
+          token = session.access_token;
+          sessionStorage.setItem("flexdesk_token", token);
+          return liveRequest(path, options, false);
+        }
+        sessionStorage.removeItem("flexdesk_token");
+        sessionStorage.removeItem("flexdesk_user");
+      }
+      const text = await response.text();
+      const data = text ? JSON.parse(text) : null;
+      if (!response.ok) {
+        const detail = typeof data?.detail === "string" ? data.detail : data?.detail?.message;
+        throw new Error(detail || data?.message || "Live availability request failed.");
+      }
+      return data;
+    }
+
+    async function getLiveHierarchy() {
+      if (!liveHierarchy) liveHierarchy = await liveRequest("/locations/hierarchy");
+      return liveHierarchy;
+    }
+
+    function findLiveLocation(locationName) {
+      const target = normalizeName(locationName);
+      return liveHierarchy?.find((location) => normalizeName(location.name) === target);
+    }
+
+    function findLiveFloor(location, floorName) {
+      const target = normalizeName(floorName);
+      return location?.floors?.find((floor) => normalizeName(floor.name) === target);
+    }
+
+    function mapLiveWorkspaces(layout, location, floor, bayName) {
+      const targetBay = normalizeName(bayName);
+      let bays = floor?.bays || [];
+      const exactBay = bays.find((bay) => normalizeName(bay.name) === targetBay);
+      if (exactBay) bays = [exactBay];
+
+      const desks = bays.flatMap((bay) => bay.workspaces.filter((workspace) => {
+        const type = normalizeName(workspace.type);
+        return type === "desk" || type === "hot desk";
+      }));
+      const rooms = bays.flatMap((bay) => bay.workspaces.filter((workspace) => {
+        const type = normalizeName(workspace.type);
+        return type !== "desk" && type !== "hot desk";
+      }));
+
+      layout.desks = layout.desks.slice(0, desks.length);
+      layout.desks.forEach((desk, index) => {
+        const workspace = desks[index];
+        desk.realWorkspaceId = workspace?.id || null;
+        desk.realWorkspaceName = workspace?.name || desk.id;
+      });
+      layout.rooms = layout.rooms.slice(0, rooms.length);
+      layout.rooms.forEach((room, index) => {
+        const requestedType = normalizeName(room.type);
+        const exact = rooms.find((workspace) => {
+          const workspaceType = normalizeName(workspace.type);
+          return requestedType === "focus room"
+            ? workspaceType === "focus room"
+            : workspaceType === "meeting room" || workspaceType.includes("meeting") || workspaceType.includes("board");
+        });
+        const workspace = exact || rooms[index];
+        room.realWorkspaceId = workspace?.id || null;
+        room.realWorkspaceName = workspace?.name || room.name;
+      });
+    }
+
+    const liveApi = {
+      async getFloors(location) {
+        await getLiveHierarchy();
+        const liveLocation = findLiveLocation(location);
+        return liveLocation?.floors?.map((floor) => floor.name) || getFloorsForLocation(location);
+      },
+      async getBays(location, floor) {
+        await getLiveHierarchy();
+        const liveLocation = findLiveLocation(location);
+        const liveFloor = findLiveFloor(liveLocation, floor);
+        const liveBays = liveFloor?.bays?.map((bay) => bay.name) || [];
+        return liveBays.length ? liveBays : getBays(location, floor);
+      },
+      async getFloorLayout(location, floor, bay) {
+        await getLiveHierarchy();
+        const layout = createFloorLayoutConfig(location, floor, bay);
+        const liveLocation = findLiveLocation(location);
+        const liveFloor = findLiveFloor(liveLocation, floor);
+        mapLiveWorkspaces(layout, liveLocation, liveFloor, bay);
+        return layout;
+      },
+      async getAvailability(search, layout) { return createAvailability(search, layout); },
+      async createBooking(search, selectedItems) { return createLiveBooking(search, selectedItems); }
     };
     function createFloorLayoutConfig(location, floor, bay) {
       const automaticLayout = floor === "Floor 2" && location === "Pune - Aryabhata" ? "layout-a" : "layout-b";
@@ -878,100 +980,79 @@
         };
       }));
     }
-    function hashSeed(text) {
-      let hash = 2166136261;
-      for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
-      return hash >>> 0;
-    }
-    function seededRandom(seed) {
-      let value = seed >>> 0;
-      return () => {
-        value += 0x6D2B79F5;
-        let t = value;
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
-    function createAvailability(search, layout) {
-      const searchKey = `${search.location}|${search.floor}|${search.bay}|${search.date}|${search.from}|${search.to}|${search.bookingType}`;
-      const random = seededRandom(hashSeed(searchKey));
+    async function createAvailability(search, layout) {
+      const liveLocation = findLiveLocation(search.location);
+      const liveFloor = findLiveFloor(liveLocation, search.floor);
+      const exactBay = liveFloor?.bays?.find((bay) => normalizeName(bay.name) === normalizeName(search.bay));
+      const start = search.allDay && search.date === localDate(new Date()) ? localClockTime() : search.from;
+      const end = search.allDay ? "23:59" : search.to;
+
+      const params = new URLSearchParams({
+        booking_date: search.date,
+        start_time: start,
+        end_time: end,
+        capacity: "1"
+      });
+      if (liveLocation?.id) params.set("location_id", String(liveLocation.id));
+      if (liveFloor?.id) params.set("floor_id", String(liveFloor.id));
+      if (exactBay?.id) params.set("bay_id", String(exactBay.id));
+
+      const available = await liveRequest(`/workspaces/available?${params}`);
+      const availableIds = new Set(available.map((workspace) => workspace.id));
       const availability = new Map();
       const bookedSlots = new Map();
-      const slotOptions = [["09:00", "10:30"], ["10:45", "12:00"], ["13:00", "15:00"], ["15:15", "17:00"]];
+
       for (const desk of layout.desks) {
-        const value = random();
-        let status = value < .055 ? "unavailable" : value < .31 ? "booked" : "available";
-        const existing = state.bookings.find((booking) => booking.status !== "cancelled" && booking.id === desk.id && booking.date === search.date &&
-          booking.location === search.location && booking.floor === search.floor && booking.bay === search.bay &&
-          (search.allDay || booking.from < search.to && search.from < booking.to));
-        const cancelled = state.bookings.some((booking) => booking.status === "cancelled" && booking.id === desk.id && booking.date === search.date &&
-          booking.location === search.location && booking.floor === search.floor && booking.bay === search.bay &&
-          (search.allDay || booking.from < search.to && search.from < booking.to));
-        if (existing) {
-          status = "booked";
-          bookedSlots.set(desk.id, `${existing.from}–${existing.to}`);
-        } else if (cancelled) {
-          status = "available";
-        } else if (status === "booked") {
-          const [from, to] = slotOptions[Math.floor(random() * slotOptions.length)];
-          bookedSlots.set(desk.id, `${from}–${to}`);
-        }
+        const status = desk.realWorkspaceId && availableIds.has(desk.realWorkspaceId)
+          ? "available"
+          : desk.realWorkspaceId ? "booked" : "unavailable";
         availability.set(desk.id, status);
+        desk.status = status;
       }
       for (const room of layout.rooms) {
-        const value = random();
-        let status = value < .04 ? "unavailable" : value < .24 ? "booked" : "available";
-        const existing = state.bookings.find((booking) => booking.status !== "cancelled" && booking.id === room.id && booking.date === search.date &&
-          booking.location === search.location && booking.floor === search.floor && booking.bay === search.bay &&
-          (search.allDay || booking.from < search.to && search.from < booking.to));
-        const cancelled = state.bookings.some((booking) => booking.status === "cancelled" && booking.id === room.id && booking.date === search.date &&
-          booking.location === search.location && booking.floor === search.floor && booking.bay === search.bay &&
-          (search.allDay || booking.from < search.to && search.from < booking.to));
-        if (existing) {
-          status = "booked";
-          bookedSlots.set(room.id, `${existing.from}–${existing.to}`);
-        } else if (cancelled) {
-          status = "available";
-        } else if (status === "booked") {
-          const [from, to] = slotOptions[Math.floor(random() * slotOptions.length)];
-          bookedSlots.set(room.id, `${from}–${to}`);
-        }
-        room.status = status;
+        const status = room.realWorkspaceId && availableIds.has(room.realWorkspaceId)
+          ? "available"
+          : room.realWorkspaceId ? "booked" : "unavailable";
         availability.set(room.id, status);
+        room.status = status;
       }
       return { availability, bookedSlots };
     }
-    function createMockBooking(search, selectedItems) {
+    async function createLiveBooking(search, selectedItems) {
       const start = search.allDay && search.date === localDate(new Date()) ? localClockTime() : search.from;
       const end = search.allDay ? "23:59" : search.to;
-      for (const item of selectedItems) {
-        const conflict = state.bookings.some((booking) => booking.status !== "cancelled" && booking.id === item.id && booking.date === search.date &&
-          booking.location === search.location && booking.floor === search.floor && booking.bay === search.bay &&
-          start < booking.to && booking.from < end);
-        if (conflict) throw new Error(`${item.id} is already booked for an overlapping time slot.`);
+      const realItems = selectedItems.filter((item) => item.realWorkspaceId);
+      if (realItems.length !== selectedItems.length) {
+        throw new Error("One or more selected spaces are not mapped to a live workspace record.");
       }
-      const result = selectedItems.map((item) => ({
-        bookingId: crypto.randomUUID(),
-        id: item.id,
-        type: item.type,
-        name: item.type === "Desk" ? item.id : item.name,
-        date: search.date,
-        from: start,
-        to: end,
-        floor: search.floor,
-        bay: search.bay,
-        location: search.location,
-        bookingType: search.bookingType,
-        lunch: search.lunch,
-        snacks: search.snacks,
-        status: "confirmed",
-        bookedAt: new Date().toISOString()
-      }));
-      const nextBookings = [...state.bookings, ...result];
-      saveStoredBookings(nextBookings);
-      state.bookings = nextBookings;
-      return result;
+      const bookings = await liveRequest("/bookings/batch", {
+        method: "POST",
+        body: JSON.stringify({
+          workspace_ids: realItems.map((item) => item.realWorkspaceId),
+          booking_date: search.date,
+          start_time: start,
+          end_time: end
+        })
+      });
+      return realItems.map((item, index) => {
+        const booking = bookings[index];
+        return {
+          bookingId: booking.id,
+          id: item.id,
+          realWorkspaceId: item.realWorkspaceId,
+          type: item.type,
+          name: item.realWorkspaceName || (item.type === "Desk" ? item.id : item.name),
+          date: search.date,
+          from: start,
+          to: end,
+          floor: search.floor,
+          bay: search.bay,
+          location: search.location,
+          bookingType: search.bookingType,
+          status: booking.status,
+          bookedAt: booking.created_at
+        };
+      });
     }
     function localClockTime() {
       const now = new Date();
@@ -1007,8 +1088,8 @@
       $("#mapLoading").hidden = false;
       plan.innerHTML = "";
       try {
-        state.layout = await mockApi.getFloorLayout(state.location, state.floor, state.bay);
-        const availability = await mockApi.getAvailability(getSearch(), state.layout);
+        state.layout = await liveApi.getFloorLayout(state.location, state.floor, state.bay);
+        const availability = await liveApi.getAvailability(getSearch(), state.layout);
         state.availability = availability.availability;
         state.bookedSlots = availability.bookedSlots;
         renderFloorPlan();
@@ -1018,14 +1099,14 @@
         renderSelectionSummary();
       } catch (error) {
         setScreen("form");
-        showToast(`Could not load mock availability: ${error.message}`);
+        showToast(`Could not load live availability: ${error.message}`);
       } finally {
         $("#mapLoading").hidden = true;
       }
     }
     function renderSearchSummary() {
-      const time = state.allDay ? `All Day${state.date === localDate(new Date()) ? ` (from ${localClockTime()})` : ""}` : `${state.from}–${state.to}`;
-      $("#searchSummary").textContent = `${state.location} · ${state.floor} · ${state.bay} · ${state.bookingType} · ${formatDate(state.date)} · ${time}`;
+      const time = state.allDay ? `All Day${state.date === localDate(new Date()) ? ` (from ${localClockTime()})` : ""}` : `${state.from}â€“${state.to}`;
+      $("#searchSummary").textContent = `${state.location} Â· ${state.floor} Â· ${state.bay} Â· ${state.bookingType} Â· ${formatDate(state.date)} Â· ${time}`;
       fillSelect($("#mapBaySelect"), getBays(state.location, state.floor), "Select a bay");
       $("#mapBaySelect").value = state.bay;
     }
@@ -1045,8 +1126,8 @@
       $("#mapBaySelect").disabled = true;
       $("#mapLoading").hidden = false;
       try {
-        state.layout = await mockApi.getFloorLayout(state.location, state.floor, state.bay);
-        const availability = await mockApi.getAvailability(getSearch(), state.layout);
+        state.layout = await liveApi.getFloorLayout(state.location, state.floor, state.bay);
+        const availability = await liveApi.getAvailability(getSearch(), state.layout);
         state.availability = availability.availability;
         state.bookedSlots = availability.bookedSlots;
         state.layout.rooms.forEach((room) => { room.status = state.availability.get(room.id) || "available"; });
@@ -1062,7 +1143,7 @@
         $("#typeSelect").disabled = isCommonBay(previousBay);
         updateValidation();
         renderSearchSummary();
-        showToast(`Could not load mock availability: ${error.message}`);
+        showToast(`Could not load live availability: ${error.message}`);
       } finally {
         $("#mapBaySelect").disabled = false;
         $("#mapLoading").hidden = true;
@@ -1091,9 +1172,9 @@
         <rect class="outer-wall" x="32" y="32" width="4736" height="1536"></rect>
         <rect x="70" y="70" width="4660" height="1460" fill="#0b1117" stroke="#e8eef5" stroke-width="10"></rect>
         ${renderArchitecture(layout)}
-        <text class="map-large-label" x="95" y="1530">${escapeHtml(`${layout.location} · ${layout.floor} · ${layout.bay}`)}</text>
-        <text class="map-note" x="95" y="1552">${escapeHtml(layout.variant)} · 200 WORKSTATIONS · DIAGRAMMATIC SCALE</text>
-        <g transform="translate(4640 110)"><text class="zone-title" text-anchor="middle">N</text><path class="door-line" d="M0 20V100 M0 20L-14 42 M0 20L14 42"></path><text class="zone-title" x="0" y="126" text-anchor="middle">↑</text></g>
+        <text class="map-large-label" x="95" y="1530">${escapeHtml(`${layout.location} Â· ${layout.floor} Â· ${layout.bay}`)}</text>
+        <text class="map-note" x="95" y="1552">${escapeHtml(layout.variant)} Â· 200 WORKSTATIONS Â· DIAGRAMMATIC SCALE</text>
+        <g transform="translate(4640 110)"><text class="zone-title" text-anchor="middle">N</text><path class="door-line" d="M0 20V100 M0 20L-14 42 M0 20L14 42"></path><text class="zone-title" x="0" y="126" text-anchor="middle">â†‘</text></g>
         <g transform="translate(4370 1510)"><path class="door-line" d="M0 0h100m0 0h100m0 0h300"></path><path class="door-line" d="M0 -9v18m100 -9v18m100 -9v18m300 -9v18"></path><text class="map-note" x="0" y="-16">0m</text><text class="map-note" x="95" y="-16">10m</text><text class="map-note" x="195" y="-16">20m</text><text class="map-note" x="490" y="-16">50m</text></g>
       `];
       plan.setAttribute("viewBox", `0 0 ${layout.width} ${layout.height}`);
@@ -1114,7 +1195,7 @@
          <text class="zone-title" x="3500" y="260">EAST WING</text>
          <path class="inner-wall" d="M1500 70V730 M3300 70V730 M1500 970V1530 M3300 970V1530"></path>
          <rect class="corridor-fill area-click" data-area-id="corridor" tabindex="0" role="button" aria-label="Main east-west corridor information" x="72" y="740" width="4656" height="220"></rect>
-         <text class="zone-title" x="2400" y="838" text-anchor="middle">EAST — WEST MAIN SPINE · 220</text>
+         <text class="zone-title" x="2400" y="838" text-anchor="middle">EAST â€” WEST MAIN SPINE Â· 220</text>
          <text class="zone-subtitle" x="2400" y="880" text-anchor="middle">CROSS CORRIDORS CONNECT EACH WORK ZONE TO CORE / AMENITIES</text>
          <rect class="corridor-fill" x="1470" y="300" width="190" height="1030"></rect>
          <rect class="corridor-fill" x="3190" y="300" width="190" height="1030"></rect>
@@ -1148,7 +1229,7 @@
         <path class="door-line" d="M2300 1530v-95 M2300 1435a95 95 0 0 1 95 95 M2395 1530v-95 M2395 1435a95 95 0 0 0 95 95"></path>
         <text class="zone-title" x="2397" y="1490" text-anchor="middle">MAIN ENTRANCE</text>
         <path class="door-line" d="M2470 1420h180l-18-16m18 16-18 16"></path>
-        <text class="map-note" x="2665" y="1426">VISITOR CIRCULATION → LIFT LOBBY</text>
+        <text class="map-note" x="2665" y="1426">VISITOR CIRCULATION â†’ LIFT LOBBY</text>
       </g>`;
     }
     function renderWorkZones(layout) {
@@ -1197,7 +1278,7 @@
       const canSelect = active && (status === "available" || selected);
       const tabindex = canSelect ? "0" : "-1";
       return `<g class="desk-item ${css}" data-category="desks" data-item-id="${escapeHtml(desk.id)}" data-item-type="Desk" data-item-bay="${escapeHtml(desk.bay)}" data-item-status="${status}" data-selectable="${canSelect}" tabindex="${tabindex}" role="button" aria-label="${escapeHtml(`${desk.id}, Desk, ${selected ? "selected" : status}`)}" transform="translate(${desk.x} ${desk.y}) rotate(${desk.rotation} 23 18)">
-        <title>${escapeHtml(desk.id)} · Desk · ${status}</title>
+        <title>${escapeHtml(desk.id)} Â· Desk Â· ${status}</title>
         ${selected ? `<circle class="selection-ring" cx="21" cy="18" r="34"></circle>` : ""}
         <rect class="desk-body" x="0" y="0" width="43" height="31" rx="2"></rect>
         <rect class="monitor" x="15" y="3" width="13" height="8" rx="1"></rect><path class="thin-wall" d="M21 11v3m-4 0h8"></path>
@@ -1220,7 +1301,7 @@
       const doorX = item.w / 2 - 28;
       const title = item.name.toUpperCase();
       return `<g class="room-item area-click ${isBookable ? `room-bookable ${statusClass}` : active ? "" : "filter-dimmed"} layer-${category}" data-category="${category}" data-room-id="${escapeHtml(item.id)}" data-room-label="${escapeHtml(item.name)}" data-room-bay="${escapeHtml(item.bay)}" aria-label="${escapeHtml(`${item.name}${item.capacity ? `, capacity ${item.capacity}` : ""}`)}" ${data} transform="translate(${item.x} ${item.y})">
-        <title>${escapeHtml(`${item.id} · ${item.name}${item.capacity ? ` · capacity ${item.capacity}` : ""}${item.detail ? ` · ${item.detail}` : ""}`)}</title>
+        <title>${escapeHtml(`${item.id} Â· ${item.name}${item.capacity ? ` Â· capacity ${item.capacity}` : ""}${item.detail ? ` Â· ${item.detail}` : ""}`)}</title>
         <rect class="room-shape ${fill}" x="0" y="0" width="${item.w}" height="${item.h}"></rect>
         <path class="inner-wall" d="M0 0H${item.w} M0 0V${item.h} M${item.w} 0V${item.h} M0 ${item.h}H${doorX} M${doorX + 56} ${item.h}H${item.w}"></path>
         <path class="window-line" d="M${Math.max(16, item.w * .18)} 2h${Math.max(35, item.w * .45)}"></path>
@@ -1252,11 +1333,11 @@
       if (kind === "cabin" || kind === "it" || kind === "medical" || kind === "security") return renderOfficeFurniture(w, h, kind);
       if (kind === "lounge" || kind === "recreation" || kind === "wellness") return renderLoungeFurniture(w, h, kind);
       if (kind === "lockers" || kind === "shelves" || kind === "cleaning") return renderStorageFurniture(w, h, kind);
-      if (kind === "electrical" || kind === "mechanical") return `<g>${Array.from({ length: 3 }, (_, i) => `<rect class="furniture-fill" x="${18 + i * (w / 4)}" y="${h * .45}" width="${w / 5}" height="${h * .3}"></rect>`).join("")}<text class="map-note" x="${w / 2}" y="${h * .38}" text-anchor="middle">${kind === "electrical" ? "DB · DISTRIBUTION PANELS" : "AIR HANDLING UNIT"}</text></g>`;
-      if (kind === "printer" || kind === "basins") return `<g>${Array.from({ length: 3 }, (_, i) => `<rect class="furniture-fill" x="${22 + i * 48}" y="${h * .5}" width="38" height="30" rx="3"></rect>`).join("")}<text class="map-note" x="${w / 2}" y="${h * .4}" text-anchor="middle">${kind === "printer" ? "PRINT / SCAN" : "BASINS · MIRRORS"}</text></g>`;
+      if (kind === "electrical" || kind === "mechanical") return `<g>${Array.from({ length: 3 }, (_, i) => `<rect class="furniture-fill" x="${18 + i * (w / 4)}" y="${h * .45}" width="${w / 5}" height="${h * .3}"></rect>`).join("")}<text class="map-note" x="${w / 2}" y="${h * .38}" text-anchor="middle">${kind === "electrical" ? "DB Â· DISTRIBUTION PANELS" : "AIR HANDLING UNIT"}</text></g>`;
+      if (kind === "printer" || kind === "basins") return `<g>${Array.from({ length: 3 }, (_, i) => `<rect class="furniture-fill" x="${22 + i * 48}" y="${h * .5}" width="38" height="30" rx="3"></rect>`).join("")}<text class="map-note" x="${w / 2}" y="${h * .4}" text-anchor="middle">${kind === "printer" ? "PRINT / SCAN" : "BASINS Â· MIRRORS"}</text></g>`;
       if (kind === "shower") return renderWashroomFurniture(w, h, true);
       if (kind === "reception") return `<path class="furniture-fill" d="M${w * .22} ${h * .65}h${w * .56}v26h-${w * .56}z"></path><circle class="table-seat" cx="${w * .5}" cy="${h * .48}" r="13"></circle>`;
-      if (kind === "exit" || kind === "direction") return `<text class="map-large-label" x="${w / 2}" y="${h * .72}" text-anchor="middle">→</text>`;
+      if (kind === "exit" || kind === "direction") return `<text class="map-large-label" x="${w / 2}" y="${h * .72}" text-anchor="middle">â†’</text>`;
       return `<rect class="furniture-fill" x="${w * .25}" y="${h * .48}" width="${w * .5}" height="${h * .2}"></rect>`;
     }
     function renderDiningFurniture(w, h) {
@@ -1302,7 +1383,7 @@
       return `${lifts}<text class="map-note" x="${w / 2}" y="${h - 15}" text-anchor="middle">LIFT LOBBY / CLEAR CIRCULATION</text>`;
     }
     function renderStairFurniture(w, h) {
-      return `<g>${Array.from({ length: 9 }, (_, i) => `<path class="stairs-line" d="M15 ${60 + i * 12}h${w - 30}"></path>`).join("")}<path class="door-line" d="M${w / 2} ${h - 25}v-45m0 0-12 16m12-16 12 16"></path><text class="room-sub" x="${w / 2}" y="${h - 7}">UP / DN · FIRE STAIR</text></g>`;
+      return `<g>${Array.from({ length: 9 }, (_, i) => `<path class="stairs-line" d="M15 ${60 + i * 12}h${w - 30}"></path>`).join("")}<path class="door-line" d="M${w / 2} ${h - 25}v-45m0 0-12 16m12-16 12 16"></path><text class="room-sub" x="${w / 2}" y="${h - 7}">UP / DN Â· FIRE STAIR</text></g>`;
     }
     function renderOfficeFurniture(w, h, kind) {
       return `<g><rect class="furniture-fill" x="${w * .34}" y="${h * .52}" width="${w * .34}" height="30"></rect><circle class="chair" cx="${w * .5}" cy="${h * .79}" r="11"></circle><rect class="furniture-fill" x="15" y="${h * .46}" width="40" height="22"></rect>${kind === "it" ? `<rect class="furniture-fill" x="${w * .72}" y="${h * .42}" width="40" height="48"></rect>` : `<circle class="table-seat" cx="${w * .2}" cy="${h * .75}" r="9"></circle><circle class="table-seat" cx="${w * .8}" cy="${h * .75}" r="9"></circle>`}</g>`;
@@ -1320,14 +1401,14 @@
       return `<g><path class="furniture-fill" d="M${w * .12} ${h * .58}q0-20 20-20h${w * .24}q20 0 20 20v22H${w * .12}z"></path><path class="furniture-fill" d="M${w * .56} ${h * .58}q0-20 20-20h${w * .24}q20 0 20 20v22H${w * .56}z"></path><ellipse class="table-shape" cx="${w * .5}" cy="${h * .72}" rx="38" ry="19"></ellipse><circle class="table-seat" cx="${w * .5}" cy="${h * .72}" r="7"></circle></g>`;
     }
     function renderStorageFurniture(w, h, kind) {
-      return `<g>${Array.from({ length: 4 }, (_, i) => `<rect class="furniture-fill" x="${14 + i * ((w - 45) / 4)}" y="${h * .47}" width="${Math.min(42, w / 6)}" height="${h * .34}"></rect>`).join("")}${kind === "lockers" ? `<rect class="furniture-fill" x="${w * .25}" y="${h * .78}" width="${w * .5}" height="10"></rect>` : `<text class="map-note" x="${w / 2}" y="${h * .38}" text-anchor="middle">${kind === "cleaning" ? "MOP SINK · CART" : "SHELVES · SUPPLIES"}</text>`}</g>`;
+      return `<g>${Array.from({ length: 4 }, (_, i) => `<rect class="furniture-fill" x="${14 + i * ((w - 45) / 4)}" y="${h * .47}" width="${Math.min(42, w / 6)}" height="${h * .34}"></rect>`).join("")}${kind === "lockers" ? `<rect class="furniture-fill" x="${w * .25}" y="${h * .78}" width="${w * .5}" height="10"></rect>` : `<text class="map-note" x="${w / 2}" y="${h * .38}" text-anchor="middle">${kind === "cleaning" ? "MOP SINK Â· CART" : "SHELVES Â· SUPPLIES"}</text>`}</g>`;
     }
     function renderExternalParking(layout) {
       const item = layout.spaces.find((entry) => entry.kind === "direction");
       if (!item) return "";
       return `<g class="area-click layer-circulation" data-area-id="${escapeHtml(item.areaId)}" tabindex="0" role="button" aria-label="Parking to basement information">
         <path class="door-line" d="M2200 1572h130l-18-16m18 16-18 16"></path>
-        <text class="area-label" x="2345" y="1578">PARKING → BASEMENT</text>
+        <text class="area-label" x="2345" y="1578">PARKING â†’ BASEMENT</text>
       </g>`;
     }
     function renderEmergencyRoutes(layout) {
@@ -1392,10 +1473,9 @@
       const id = node.dataset.itemId;
       const type = node.dataset.itemType;
       const status = state.selected.has(id) ? "Selected" : node.dataset.itemStatus;
-      const booking = state.bookings.find((item) => item.id === id && item.date === state.date && item.floor === state.floor);
-      const seededBooking = status === "booked" ? `Booked slot: ${booking ? `${booking.from}–${booking.to}` : state.bookedSlots.get(id) || `${state.from}–${state.to}`}` : "";
+      const liveBooking = status === "booked" ? `Unavailable for ${state.from}â€“${state.to}` : "";
       const capacity = node.dataset.capacity ? `<br>Capacity: ${escapeHtml(node.dataset.capacity)}` : "";
-      return `<strong>${escapeHtml(id)}</strong><br>${escapeHtml(type)} · ${escapeHtml(status)}${capacity}${seededBooking ? `<br>${escapeHtml(seededBooking)}` : ""}`;
+      return `<strong>${escapeHtml(id)}</strong><br>${escapeHtml(type)} Â· ${escapeHtml(status)}${capacity}${liveBooking ? `<br>${escapeHtml(liveBooking)}` : ""}`;
     }
     function showItemTooltip(node, event) {
       const tooltip = $("#tooltip");
@@ -1441,7 +1521,7 @@
     }
     function selectionLabel(id) {
       const item = findItem(id);
-      return item && item.type !== "Desk" ? `${item.name} · capacity ${item.capacity}` : id;
+      return item && item.type !== "Desk" ? `${item.name} Â· capacity ${item.capacity}` : id;
     }
     function renderAvailabilityCount() {
       if (!state.layout) return;
@@ -1457,9 +1537,9 @@
         $("#bookNow").disabled = true;
         return;
       }
-      const time = state.allDay ? "All Day" : `${state.from}–${state.to}`;
+      const time = state.allDay ? "All Day" : `${state.from}â€“${state.to}`;
       const addons = [state.lunch && "Lunch", state.snacks && "Snacks"].filter(Boolean).join(", ") || "None";
-      $("#selectionSummary").innerHTML = `<strong>Selected:</strong> ${selected.map((id) => escapeHtml(selectionLabel(id))).join(", ")} <span>· ${escapeHtml(formatDate(state.date))} · ${escapeHtml(time)} · Add-ons: ${escapeHtml(addons)}</span>`;
+      $("#selectionSummary").innerHTML = `<strong>Selected:</strong> ${selected.map((id) => escapeHtml(selectionLabel(id))).join(", ")} <span>Â· ${escapeHtml(formatDate(state.date))} Â· ${escapeHtml(time)} Â· Add-ons: ${escapeHtml(addons)}</span>`;
       $("#bookNow").disabled = false;
     }
     function bindArea(node) {
@@ -1469,7 +1549,7 @@
         event.stopPropagation();
         if (!area) return;
         $("#infoTitle").textContent = area.name;
-        $("#infoText").textContent = `${area.type[0].toUpperCase()}${area.type.slice(1)} area${area.capacity ? ` · Capacity / seating: ${area.capacity}` : ""}. ${area.desc}`;
+        $("#infoText").textContent = `${area.type[0].toUpperCase()}${area.type.slice(1)} area${area.capacity ? ` Â· Capacity / seating: ${area.capacity}` : ""}. ${area.desc}`;
         $("#infoCard").hidden = false;
       });
       node.addEventListener("keydown", (event) => {
@@ -1477,7 +1557,7 @@
       });
     }
     function renderConfirmDetails() {
-      const time = state.allDay ? `All Day${state.date === localDate(new Date()) ? ` from ${localClockTime()}` : ""}` : `${state.from}–${state.to}`;
+      const time = state.allDay ? `All Day${state.date === localDate(new Date()) ? ` from ${localClockTime()}` : ""}` : `${state.from}â€“${state.to}`;
       const selected = [...state.selected];
       const lines = [
         ["Location", state.location], ["Floor / Bay", `${state.floor} / ${state.bay}`],
@@ -1491,11 +1571,11 @@
       const button = $("#confirmBooking");
       if (button.disabled || !state.selected.size) return;
       button.disabled = true;
-      button.textContent = "Booking…";
-      $("#bookingFeedback").textContent = "Confirming your workspace…";
+      button.textContent = "Bookingâ€¦";
+      $("#bookingFeedback").textContent = "Confirming your workspaceâ€¦";
       $("#bookingFeedback").classList.remove("error");
       try {
-        await mockApi.createBooking(getSearch(), [...state.selected].map((id) => findItem(id)).filter(Boolean));
+        await liveApi.createBooking(getSearch(), [...state.selected].map((id) => findItem(id)).filter(Boolean));
         for (const id of state.selected) {
           state.availability.set(id, "booked");
           const item = findItem(id);
@@ -1574,8 +1654,8 @@
     async function switchLayout() {
       state.layoutId = $("#layoutSelect").value;
       try {
-        state.layout = await mockApi.getFloorLayout(state.location, state.floor, state.bay);
-        const availability = await mockApi.getAvailability(getSearch(), state.layout);
+        state.layout = await liveApi.getFloorLayout(state.location, state.floor, state.bay);
+        const availability = await liveApi.getAvailability(getSearch(), state.layout);
         state.availability = availability.availability;
         state.bookedSlots = availability.bookedSlots;
         renderFloorPlan();
@@ -1682,12 +1762,17 @@
       setScreen("form");
     }
     function initialize() {
-      try {
-        state.bookings = readStoredBookings();
-      } catch (error) {
-        console.error("Unable to load saved workspace bookings.", error);
-        showToast(`Unable to load saved bookings: ${error.message}`);
-      }
+      liveRefreshTimer = window.setInterval(() => {
+        if (state.layout && formScreen.classList.contains("active") === false) {
+          createAvailability(getSearch(), state.layout).then((availability) => {
+            state.availability = availability.availability;
+            state.bookedSlots = availability.bookedSlots;
+            renderFloorPlan();
+            renderAvailabilityCount();
+          }).catch(() => {});
+        }
+      }, 15000);
+      window.addEventListener("beforeunload", () => window.clearInterval(liveRefreshTimer));
       fillTimeSelect(fromSelect, state.from);
       fillTimeSelect(toSelect, state.to);
       renderCalendar();
@@ -1723,7 +1808,7 @@
         state.bookingType = bookingTypeForBay(state.bay);
         state.layoutId = "";
         state.selected.clear();
-        const bays = state.floor ? await mockApi.getBays(state.location, state.floor) : [];
+        const bays = state.floor ? await liveApi.getBays(state.location, state.floor) : [];
         fillSelect(baySelect, state.floor ? bays : COMMON_BAYS, state.floor ? "Select a bay" : "Choose a floor first");
         baySelect.value = state.bay;
         baySelect.disabled = !state.floor;
@@ -1783,21 +1868,6 @@
         else renderMinimap();
       });
       setupMinimap();
-      window.addEventListener("storage", (event) => {
-        if (event.key !== BOOKINGS_STORAGE_KEY) return;
-        try {
-          state.bookings = readStoredBookings();
-          if (state.layout) {
-            const availability = createAvailability(getSearch(), state.layout);
-            state.availability = availability.availability;
-            state.bookedSlots = availability.bookedSlots;
-            renderFloorPlan();
-            renderAvailabilityCount();
-          }
-        } catch (error) {
-          showToast(`Unable to refresh saved bookings: ${error.message}`);
-        }
-      });
     }
     initialize();
   </script>

@@ -102,7 +102,7 @@ export default function LandingPage() {
             <article className="feature-card"><span className="feature-icon icon-yellow">✳</span><h3>AI Recommendations</h3><p>Get workspace recommendations shaped around your preferences and usage.</p><a href="#intelligence">Explore intelligence <b>↗</b></a></article>
             <article className="feature-card"><span className="feature-icon icon-blue">⌁</span><h3>Demand Prediction</h3><p>Understand workspace demand and occupancy patterns across your office.</p><a href="#intelligence">See how it works <b>↗</b></a></article>
             <article className="feature-card"><span className="feature-icon icon-peach">◈</span><h3>Smart Optimization</h3><p>Make the most of every square foot with intelligent space insights.</p><a href="#intelligence">Discover more <b>↗</b></a></article>
-            <article className="feature-card"><span className="feature-icon icon-mint">☏</span><h3>Conversational Assistant</h3><p>Get help finding your next workspace through a simple conversation.</p><a href="#intelligence">Meet your assistant <b>↗</b></a></article>
+            <article className="feature-card"><span className="feature-icon icon-mint">☏</span><h3>Conversational Assistant</h3><p>Get help finding your next workspace through a simple conversation.</p><a href="/availability-floor-map.html">Meet your assistant <b>↗</b></a></article>
           </div>
         </section>
         <section className="landing-section workspace-section" id="workspace-types">

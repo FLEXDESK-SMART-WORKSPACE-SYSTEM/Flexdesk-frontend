@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { requireEmployeeSession } from '../api'
+import { apiFetch, clearSession, requireEmployeeSession } from '../api'
 
 function formatDate(value) {
   const date = new Date(`${value}T00:00:00`)
@@ -18,6 +18,8 @@ export default function MyBookingsPage() {
   const [bookings, setBookings] = useState([])
   const [activeView, setActiveView] = useState('upcoming')
   const [error, setError] = useState('')
+  const [privacyStatus, setPrivacyStatus] = useState('')
+  const [privacyBusy, setPrivacyBusy] = useState(false)
 
   useEffect(() => {
     if (!storageKey) return
@@ -45,6 +47,58 @@ export default function MyBookingsPage() {
       setError('')
     } catch (saveError) {
       setError(`Could not cancel this booking: ${saveError.message}`)
+    }
+  }
+
+  async function exportPersonalData() {
+    setPrivacyBusy(true)
+    setPrivacyStatus('')
+    try {
+      const response = await apiFetch('/auth/me/export')
+      if (!response.ok) throw new Error('Unable to export your data. Please sign in again.')
+      const personalData = await response.json()
+      personalData.browser_saved_bookings = bookings
+      const exportData = new Blob(
+        [JSON.stringify(personalData, null, 2)],
+        { type: 'application/json' }
+      )
+      const downloadUrl = URL.createObjectURL(exportData)
+      const link = document.createElement('a')
+      link.href = downloadUrl
+      link.download = 'flexdesk-personal-data.json'
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000)
+      setPrivacyStatus('Your personal data export has been downloaded.')
+    } catch (exportError) {
+      setPrivacyStatus(exportError instanceof Error ? exportError.message : 'Unable to export your data.')
+    } finally {
+      setPrivacyBusy(false)
+    }
+  }
+
+  async function deleteAccount() {
+    const confirmed = window.confirm(
+      'Delete your account and personal details? This cannot be undone. Your booking history will be anonymized and retained for operational records. Local copies on other devices cannot be cleared remotely.'
+    )
+    if (!confirmed) return
+    setPrivacyBusy(true)
+    setPrivacyStatus('')
+    try {
+      const response = await apiFetch('/auth/me', { method: 'DELETE' })
+      const result = await response.json()
+      if (!response.ok) {
+        const detail = typeof result?.detail === 'string' ? result.detail : result?.detail?.message
+        throw new Error(detail || 'Unable to delete your account.')
+      }
+      if (storageKey) localStorage.removeItem(storageKey)
+      clearSession()
+      window.location.replace('/login.html?deleted=1')
+    } catch (deleteError) {
+      setPrivacyStatus(deleteError instanceof Error ? deleteError.message : 'Unable to delete your account.')
+    } finally {
+      setPrivacyBusy(false)
     }
   }
 
@@ -101,6 +155,18 @@ export default function MyBookingsPage() {
                 </article>
               )
             })}
+        </section>
+        <section className="privacy-controls" aria-labelledby="privacy-controls-title">
+            <div>
+              <span className="bookings-eyebrow">YOUR DATA</span>
+              <h2 id="privacy-controls-title">Privacy controls</h2>
+              <p>Download a copy of your profile, preferences, bookings and available account history, or request account deletion. Bookings are anonymized and retained.</p>
+            </div>
+            <div className="privacy-actions">
+              <button type="button" disabled={privacyBusy} onClick={exportPersonalData}>Download my data</button>
+              <button type="button" className="privacy-delete" disabled={privacyBusy} onClick={deleteAccount}>Delete my account</button>
+            </div>
+            {privacyStatus && <p className="privacy-status" role="status">{privacyStatus}</p>}
         </section>
       </main>
     </div>
