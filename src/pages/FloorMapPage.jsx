@@ -8,6 +8,7 @@ export default function FloorMapPage() {
   const [recommendations, setRecommendations] = useState([])
   const [recommendationsLoading, setRecommendationsLoading] = useState(true)
   const [searchCriteria, setSearchCriteria] = useState(null)
+  const [recommendationsOpen, setRecommendationsOpen] = useState(false)
   const [assistantOpen, setAssistantOpen] = useState(false)
   const [assistantInput, setAssistantInput] = useState('Find me a quiet desk with a monitor tomorrow')
   const [assistantLoading, setAssistantLoading] = useState(false)
@@ -65,7 +66,11 @@ export default function FloorMapPage() {
       setSearchCriteria(criteria)
       loadRecommendations(criteria)
     }
+    const handleRecommendationsRefresh = (event) => {
+      loadRecommendations(event.detail || {})
+    }
     window.addEventListener('flexdesk-search-changed', handleSearchChanged)
+    window.addEventListener('flexdesk-recommendations-refresh', handleRecommendationsRefresh)
 
     const source = new DOMParser().parseFromString(floorMapHtml, 'text/html')
     const addedStyles = [...source.head.querySelectorAll('style')].map((original) => {
@@ -108,6 +113,7 @@ export default function FloorMapPage() {
     return () => {
       cancelled = true
       window.removeEventListener('flexdesk-search-changed', handleSearchChanged)
+      window.removeEventListener('flexdesk-recommendations-refresh', handleRecommendationsRefresh)
       addedScripts.forEach((script) => script.remove())
       addedStyles.forEach((style) => style.remove())
       if (host.current) host.current.replaceChildren()
@@ -168,12 +174,12 @@ export default function FloorMapPage() {
   }
 
   return <>
-    <aside className="ai-recommendations" aria-live="polite">
+    {recommendationsOpen && <aside className="ai-recommendations" aria-label="AI workspace recommendations" aria-live="polite">
       <div className="ai-recommendations-heading">
-        <span>AI picks for today</span>
+        <span>AI recommendations</span>
         <strong>{recommendationsLoading ? 'Finding matches…' : `${recommendations.length} matches`}</strong>
       </div>
-      {!recommendationsLoading && recommendations.length === 0 && <p>Set preferences or try another time to see recommendations.</p>}
+      {!recommendationsLoading && recommendations.length === 0 && <p>No matches for this search yet. Try another date, time, or workspace type.</p>}
       <div className="ai-recommendation-list">
         {recommendations.map(({ workspace, score, reasons }) => (
           <article className="ai-recommendation-card" key={workspace.id}>
@@ -187,8 +193,27 @@ export default function FloorMapPage() {
           </article>
         ))}
       </div>
-    </aside>
-    <button type="button" className="assistant-launcher" aria-expanded={assistantOpen} onClick={() => setAssistantOpen((open) => !open)}>☏ <span>Workspace Assistant</span></button>
+    </aside>}
+    <button
+      type="button"
+      className="ai-picks-launcher"
+      aria-expanded={recommendationsOpen}
+      onClick={() => {
+        const opening = !recommendationsOpen
+        setRecommendationsOpen(opening)
+        if (opening) {
+          setAssistantOpen(false)
+          window.dispatchEvent(new CustomEvent('flexdesk-recommendations-refresh', { detail: searchCriteria || {} }))
+        }
+      }}
+    >
+      ✳ <span>AI Recommendations</span>
+    </button>
+    <button type="button" className="assistant-launcher" aria-expanded={assistantOpen} onClick={() => {
+      const opening = !assistantOpen
+      setAssistantOpen(opening)
+      if (opening) setRecommendationsOpen(false)
+    }}>☏ <span>Workspace Assistant</span></button>
     {assistantOpen && <aside className="assistant-panel" aria-label="Workspace assistant">
       <header><div><strong>FLEXDESK Assistant</strong><span>Find and book a workspace</span></div><button type="button" aria-label="Close assistant" onClick={() => setAssistantOpen(false)}>×</button></header>
       <div className="assistant-messages">

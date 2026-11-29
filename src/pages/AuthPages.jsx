@@ -37,13 +37,15 @@ export function LoginPage() {
       ? 'Password created. Please sign in.'
       : params.get('updated') === '1'
         ? 'Password updated. Please sign in.'
-        : params.get('error') === 'session'
+      : params.get('registered') === '1'
+        ? 'Account created. Please sign in.'
+      : params.get('error') === 'session'
           ? 'Your session expired. Please sign in again.'
           : params.has('sso_error')
             ? 'Single sign-on could not be completed. Sign in with your employee ID and password.'
             : ''
   )
-  const [isSuccess, setIsSuccess] = useState(params.has('created') || params.has('updated'))
+  const [isSuccess, setIsSuccess] = useState(params.has('created') || params.has('updated') || params.has('registered'))
   const [busy, setBusy] = useState(false)
 
   function switchToEmployee() {
@@ -123,10 +125,97 @@ export function LoginPage() {
             <>
               <p className="auth-link"><a href={`/forgot-password.html${params.get('next') ? `?next=${encodeURIComponent(params.get('next'))}` : ''}`}>Forgot password?</a></p>
               <button className="auth-admin" type="button" onClick={enableAdminLogin}>Login as Admin</button>
+              <p className="auth-link"><a href="/signup.html">Create an employee account</a></p>
             </>
           )}
           {adminMode && <button className="auth-secondary" type="button" onClick={switchToEmployee}>Back to employee login</button>}
           <p className={`auth-message${isSuccess ? ' success' : ''}`} role="status" aria-live="polite">{message}</p>
+        </form>
+      </AuthCard>
+    </div>
+  )
+}
+
+export function SignupPage() {
+  const [employeeId, setEmployeeId] = useState('')
+  const [name, setName] = useState('')
+  const [password, setPassword] = useState('')
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function submit(event) {
+    event.preventDefault()
+    setMessage('')
+    setBusy(true)
+    try {
+      const response = await fetch(`${API}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          employee_id: employeeId.trim(),
+          name: name.trim(),
+          password
+        })
+      })
+      const data = await response.json()
+      if (!response.ok) {
+        const detail = typeof data.detail === 'string' ? data.detail : data.detail?.message
+        throw new Error(detail || 'Unable to create your account.')
+      }
+      window.location.replace('/login.html?registered=1')
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Unable to create your account. Please try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="auth-page">
+      <AuthCard title="Create employee account">
+        <p className="auth-intro">Register with your 5-digit employee ID to get started.</p>
+        <form onSubmit={submit}>
+          <label className="auth-label" htmlFor="signupEmployeeId">Emp ID</label>
+          <input
+            id="signupEmployeeId"
+            className="auth-input"
+            value={employeeId}
+            onChange={(event) => setEmployeeId(event.target.value)}
+            inputMode="numeric"
+            pattern="[0-9]{5}"
+            maxLength={5}
+            autoComplete="username"
+            required
+          />
+          <label className="auth-label" htmlFor="signupName">Full name</label>
+          <input
+            id="signupName"
+            className="auth-input"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            maxLength={120}
+            autoComplete="name"
+            required
+          />
+          <label className="auth-label" htmlFor="signupPassword">Password</label>
+          <input
+            id="signupPassword"
+            className="auth-input"
+            type="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            minLength={8}
+            maxLength={256}
+            autoComplete="new-password"
+            required
+          />
+          <p className="auth-requirements">At least 8 characters, including uppercase and lowercase letters, a number, and a special character.</p>
+          <button className="auth-primary" type="submit" disabled={busy}>
+            {busy ? 'Creating account…' : 'Create account'}
+          </button>
+          <p className="auth-message" role="status" aria-live="polite">{message}</p>
+          <a className="auth-link" href="/login.html">Back to sign in</a>
         </form>
       </AuthCard>
     </div>
