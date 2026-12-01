@@ -8,7 +8,35 @@ function futureDate() {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 
-async function mockEmployeeApi(page, { bookings = [], onCancel = () => {} } = {}) {
+async function mockEmployeeApi(page, {
+  bookings = [],
+  onCancel = () => {},
+  preferredLocation = '',
+  hierarchy = [{
+    id: 1,
+    name: 'E2E Office',
+    floors: [{
+      id: 2,
+      name: 'Floor 1',
+      bays: [{
+        id: 3,
+        name: 'Open Area',
+        workspaces: [{
+          id: 4,
+          name: 'E2E Desk',
+          type: 'desk',
+          capacity: 1
+        }]
+      }]
+    }]
+  }]
+} = {}) {
+  let savedPreferences = {
+    preferred_type: null,
+    preferred_location: preferredLocation || null,
+    preferred_facilities: '',
+    quiet_preference: false
+  }
   await page.route(`${apiBase}/**`, async (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname.replace('/api/v1', '')
@@ -21,42 +49,33 @@ async function mockEmployeeApi(page, { bookings = [], onCancel = () => {} } = {}
       })
       return
     }
+    if (path === '/auth/me' && request.method() === 'GET') {
+      await route.fulfill({ json: employee })
+      return
+    }
     if (path === '/bookings' && request.method() === 'GET') {
       await route.fulfill({ json: bookings })
       return
     }
     if (path === '/locations/hierarchy' && request.method() === 'GET') {
-      await route.fulfill({
-        json: [{
-          id: 1,
-          name: 'E2E Office',
-          floors: [{
-            id: 2,
-            name: 'Floor 1',
-            bays: [{
-              id: 3,
-              name: 'Open Area',
-              workspaces: [{
-                id: 4,
-                name: 'E2E Desk',
-                type: 'desk',
-                capacity: 1
-              }]
-            }]
-          }]
-        }]
-      })
+      await route.fulfill({ json: hierarchy })
       return
     }
     if (path === '/preferences' && request.method() === 'GET') {
-      await route.fulfill({
-        json: {
-          preferred_type: null,
-          preferred_location: null,
-          preferred_facilities: '',
-          quiet_preference: false
-        }
-      })
+      await route.fulfill({ json: savedPreferences })
+      return
+    }
+    if (path === '/preferences' && request.method() === 'PUT') {
+      const preferences = request.postDataJSON()
+      savedPreferences = {
+        id: 1,
+        user_id: employee.id,
+        preferred_type: preferences.preferred_type,
+        preferred_location: preferences.preferred_location,
+        preferred_facilities: (preferences.preferred_facilities || []).join(','),
+        quiet_preference: Boolean(preferences.quiet_preference)
+      }
+      await route.fulfill({ json: savedPreferences })
       return
     }
     if (path === '/feedback/me' && request.method() === 'GET') {
@@ -142,4 +161,41 @@ test('employee submits the voluntary feedback survey with consent', async ({ pag
   await page.getByRole('button', { name: 'Submit feedback' }).click()
 
   await expect(page.getByText('Thank you. Your voluntary feedback has been recorded.')).toBeVisible()
+})
+
+test('employee saves a preferred location and new bookings preselect it', async ({ page }) => {
+  const hierarchy = [{
+    id: 1,
+    name: 'Bengaluru',
+    floors: [
+      { id: 11, name: 'Hebbal - 6th floor', bays: [{ id: 111, name: 'Open Area', workspaces: [] }] },
+      { id: 12, name: 'Prestige Shantiniketan-12th floor', bays: [{ id: 121, name: 'Open Area', workspaces: [] }] },
+      { id: 13, name: 'Pritech Park-5th floor', bays: [{ id: 131, name: 'Open Area', workspaces: [] }] }
+    ]
+  }]
+  await mockEmployeeApi(page, { hierarchy })
+  await page.addInitScript((user) => {
+    sessionStorage.setItem('flexdesk_token', 'e2e-session-token')
+    sessionStorage.setItem('flexdesk_user', JSON.stringify(user))
+  }, employee)
+
+  await page.goto('/availability-floor-map.html')
+  await page.getByRole('button', { name: 'My preference' }).click()
+  const preferencePanel = page.locator('#myPreferencePanel')
+  const preferredLocation = preferencePanel.getByLabel('Preferred location')
+  await expect(preferredLocation).toBeVisible()
+  await expect(preferencePanel.locator('select')).toHaveCount(1)
+  await preferredLocation.selectOption('Bengaluru')
+  await preferencePanel.getByRole('button', { name: 'Save preference' }).click()
+  await expect(page.locator('#preferredLocationStatus')).toContainText('Bengaluru saved')
+
+  const locationSearch = page.locator('#locationSearch')
+  await expect(locationSearch).toHaveValue('Bengaluru')
+  await expect(page.locator('#floorSelect')).toBeEnabled()
+  await expect(page.locator('#floorSelect option')).toContainText(['Pritech Park-5th floor'])
+
+  await locationSearch.fill('Chennai- Olympia Pinnacle')
+  await expect(locationSearch).toHaveValue('Chennai- Olympia Pinnacle')
+  await page.reload()
+  await expect(locationSearch).toHaveValue('Bengaluru')
 })

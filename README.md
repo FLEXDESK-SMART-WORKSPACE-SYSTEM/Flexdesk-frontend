@@ -55,6 +55,8 @@ automatically; they remain available in the personal data export.
 
 The map booking flow saves requested lunch and snacks with every selected booking. My Bookings displays these add-ons. Employees can set preferred workspace type, location, facilities, and quiet preference from My Bookings; the recommender uses those saved preferences to rank suggestions. The same page includes an authenticated password-change form that requires the current password and signs out other active sessions. Forgotten-password resets still require an administrator.
 
+Employees can save a preferred location from **Workspace booking → My preference**. New booking searches preselect that location; changing it in a booking changes only that booking, not the saved preference.
+
 My Bookings also offers an optional satisfaction survey. It requires explicit consent, asks only fixed-choice questions, allows one response per employee, and does not affect access. The response is linked to the account to prevent duplicates; administrators can see only aggregates, which are withheld until at least five responses exist. Responses cannot be edited or withdrawn independently, but are included in account exports, removed on account deletion, and purged after one year. This enables collecting feedback but does not mean a user study has been conducted or that satisfaction has been established. Real participants and responses are still required.
 
 If the training-room shortcut cannot load its locations, use **Retry training-room locations** below the selector; it re-requests the hierarchy rather than requiring a full page refresh.

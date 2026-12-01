@@ -5,7 +5,7 @@ const pageSize = 50
 
 const views = {
   employees: {
-    columns: [['employee_id', 'Emp ID'], ['name', 'Name'], ['email', 'Email'], ['department', 'Department'], ['role', 'Role'], ['created_at', 'Created']],
+    columns: [['employee_id', 'Emp ID'], ['name', 'Name'], ['role', 'Role'], ['created_at', 'Created']],
     filters: ['employee_id']
   },
   bookings: {
@@ -52,9 +52,22 @@ const filterDetails = {
   target_type: ['Target type', 'text', 'employee, booking, workspace']
 }
 
-function displayValue(value) {
+function displayValue(value, key) {
   if (value == null || value === '') return '—'
   if (typeof value === 'object') return JSON.stringify(value)
+  if (key === 'created_at' && typeof value === 'string') {
+    const timestamp = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(value) ? value : `${value}Z`
+    const date = new Date(timestamp)
+    if (!Number.isNaN(date.getTime())) {
+      return new Intl.DateTimeFormat(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+      }).format(date)
+    }
+  }
   return String(value)
 }
 
@@ -167,7 +180,7 @@ export default function AdminPage() {
         const detail = typeof result?.detail === 'string' ? result.detail : result?.detail?.message
         throw new Error(detail || 'Unable to save changes.')
       }
-      setStatus(successMessage)
+      setStatus(typeof successMessage === 'function' ? successMessage(result) : successMessage)
       setRefreshKey((value) => value + 1)
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Unable to save changes.')
@@ -203,10 +216,13 @@ export default function AdminPage() {
   }
 
   function resetEmployeePassword(item) {
-    const password = window.prompt(`Set a temporary password for ${item.employee_id}:`)
-    if (password) {
-      runAdminAction(`/admin/employees/${encodeURIComponent(item.employee_id)}/password`, 'POST', { password }, 'Password updated and existing sessions revoked.')
-    }
+    if (!window.confirm(`Reset ${item.employee_id}'s password to the temporary default Desk123#? They should change it immediately after signing in.`)) return
+    runAdminAction(
+      `/admin/employees/${encodeURIComponent(item.employee_id)}/password`,
+      'POST',
+      null,
+      (result) => `${result.message} Temporary password: ${result.temporary_password}`
+    )
   }
 
   function updateWorkspaceStatus(item, nextStatus) {
@@ -287,7 +303,8 @@ export default function AdminPage() {
           </form>
           {activeView === 'privacy' && <p className="admin-notice">Cleanup runs automatically at backend startup and every 24 hours. Booking records are retained; deletion requests anonymize the employee account instead.</p>}
           {validationSummary && <aside className="admin-notice data-provenance-notice" role="note">
-            <strong>Prototype evaluation — {validationSummary.production_ready ? 'readiness status changed' : 'not production-ready'}.</strong> The validation uses representative synthetic booking history, not live building occupancy. Current evaluation window: {validationSummary.total_confirmed_bookings} confirmed bookings across {validationSummary.distinct_booking_dates} dates{validationSummary.date_from && validationSummary.date_to ? ` (${validationSummary.date_from} to ${validationSummary.date_to})` : ''}. The leave-one-out hit rate uses {validationSummary.eligible_users} eligible users and is descriptive only; these metrics do not establish real-world forecast or recommendation accuracy.
+            <strong>Prototype Evaluation is a practice test: it checks whether FLEXDESK’s demand estimates and workspace suggestions match past booking patterns. {validationSummary.production_ready ? 'This result does not by itself prove production readiness.' : 'It does not mean the system is ready for real-world use.'}</strong>
+            Example: if FLEXDESK estimates 20 bookings and the sample records show 22, the estimate was off by 2. This test uses sample (synthetic) booking history, not live office occupancy: {validationSummary.total_confirmed_bookings} bookings across {validationSummary.distinct_booking_dates} dates{validationSummary.date_from && validationSummary.date_to ? ` (${validationSummary.date_from} to ${validationSummary.date_to})` : ''}. Recommendation results include only {validationSummary.eligible_users} eligible users, so treat these numbers as an early check—not a guarantee of real-world accuracy.
           </aside>}
           {activeView === 'demand' && <aside className="admin-notice data-provenance-notice" role="note">
             Demand figures use a heuristic weekday average with a capped recent-booking trend, not a trained time-series model. The 7-day booking rate is based on booking-record counts divided by catalog workspaces and days; it is not time-weighted, sensor-based, or live occupancy. The displayed history volume is not a statistical confidence interval.
@@ -315,7 +332,7 @@ export default function AdminPage() {
                   <tbody>
                     {items.map((item, index) => (
                       <tr key={`${item.id ?? item.employee_id ?? item.workspace ?? item.event}-${index}`}>
-                        {selectedView.columns.map(([key]) => <td key={key}>{displayValue(item[key])}</td>)}
+                        {selectedView.columns.map(([key]) => <td key={key}>{displayValue(item[key], key)}</td>)}
                         {supportsActions && (
                           <td className="admin-actions">
                             {activeView === 'employees' && <>

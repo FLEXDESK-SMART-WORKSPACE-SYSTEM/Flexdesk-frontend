@@ -170,7 +170,12 @@ export default function FloorMapPage() {
       setAssistantMessages((messages) => [...messages, { role: 'assistant', text: `Booked ${item.workspace.name} successfully for ${bookingDate}.` }])
       window.dispatchEvent(new CustomEvent('flexdesk-recommendation-booked', { detail: item }))
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to reserve this workspace.')
+      const message = cause instanceof Error ? cause.message : 'Unable to reserve this workspace.'
+      if (assistantCriteria) {
+        setAssistantMessages((messages) => [...messages, { role: 'assistant', text: message }])
+      } else {
+        setError(message)
+      }
     }
   }
 
