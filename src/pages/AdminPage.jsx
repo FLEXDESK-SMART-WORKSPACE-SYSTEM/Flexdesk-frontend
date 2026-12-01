@@ -9,7 +9,7 @@ const views = {
     filters: ['employee_id']
   },
   bookings: {
-    columns: [['employee_id', 'Emp ID'], ['location', 'Location'], ['floor', 'Floor'], ['bay', 'Bay'], ['booking_type', 'Booking Type'], ['workspace', 'Desk or Room'], ['date', 'Date'], ['from', 'From'], ['to', 'To'], ['status', 'Status']],
+    columns: [['employee_id', 'Emp ID'], ['location', 'Location'], ['floor', 'Floor'], ['bay', 'Bay'], ['booking_type', 'Booking Type'], ['workspace', 'Desk or Room'], ['date', 'Date'], ['from', 'From'], ['to', 'To'], ['lunch', 'Lunch'], ['snacks', 'Snacks'], ['status', 'Status']],
     filters: ['employee_id', 'location', 'floor', 'date', 'status']
   },
   'login-history': {
@@ -21,11 +21,15 @@ const views = {
     filters: ['location', 'floor']
   },
   demand: {
-    columns: [['workspace_type', 'Workspace Type'], ['inventory', 'Inventory'], ['historical_bookings', '30-Day Bookings'], ['recent_7_day_bookings', 'Recent 7 Days'], ['daily_average', 'Daily Average'], ['predicted_demand', 'Predicted Demand'], ['trend_percent', 'Trend'], ['utilisation_percent', 'Utilisation'], ['demand_level', 'Demand Level'], ['confidence', 'Confidence'], ['forecast_from', 'Forecast From'], ['forecast_to', 'Forecast To']],
+    columns: [['workspace_type', 'Workspace Type'], ['inventory', 'Inventory'], ['historical_bookings', '30-Day Bookings'], ['recent_7_day_bookings', 'Recent 7 Days'], ['daily_average', 'Daily Average'], ['predicted_demand', 'Predicted Demand'], ['trend_percent', 'Trend'], ['utilisation_percent', '7-Day Booking Rate'], ['demand_level', 'Demand Level'], ['history_volume', 'History Volume'], ['forecast_from', 'Forecast From'], ['forecast_to', 'Forecast To']],
     filters: ['location', 'floor']
   },
   validation: {
-    columns: [['status', 'Status'], ['history_source', 'History Source'], ['total_confirmed_bookings', 'Confirmed Bookings'], ['distinct_booking_dates', 'Distinct Dates'], ['date_from', 'Data From'], ['date_to', 'Data To'], ['rolling_folds', 'Rolling Folds'], ['mae', 'MAE'], ['rmse', 'RMSE'], ['recommendation_precision_at_5', 'Precision@5'], ['eligible_users', 'Eligible Users']],
+    columns: [['status', 'Evaluation Status'], ['production_ready', 'Production Ready'], ['history_source', 'History Source'], ['total_confirmed_bookings', 'Confirmed Bookings'], ['distinct_booking_dates', 'Distinct Dates'], ['date_from', 'Data From'], ['date_to', 'Data To'], ['rolling_folds', 'Rolling Folds'], ['mae', 'MAE'], ['rmse', 'RMSE'], ['recommendation_hit_rate_at_5', 'Leave-One-Out Hit Rate@5'], ['eligible_users', 'Eligible Users']],
+    filters: []
+  },
+  'user-feedback': {
+    columns: [['status', 'Collection Status'], ['response_count', 'Responses'], ['eligible_employee_count', 'Eligible Employees'], ['response_rate_percent', 'Response Rate (%)'], ['average_satisfaction_rating', 'Average Satisfaction (1–5)'], ['average_ease_rating', 'Average Ease (1–5)'], ['task_completion_distribution_percent', 'Task Completion Distribution (%)'], ['study_completed', 'Study Completed']],
     filters: []
   },
   'audit-log': {
@@ -96,7 +100,7 @@ export default function AdminPage() {
     if (!user) return
     const params = new URLSearchParams()
     if (activeView === 'demand') params.set('horizon_days', String(horizonDays))
-    if (!['demand', 'validation'].includes(activeView)) {
+    if (!['demand', 'validation', 'user-feedback'].includes(activeView)) {
       params.set('limit', String(pageSize))
       params.set('offset', String(page * pageSize))
     }
@@ -107,11 +111,13 @@ export default function AdminPage() {
         : key === 'status' && activeView === 'login-history' ? 'event' : key
       params.set(target, value)
     }
-    setStatus(activeView === 'demand' ? 'Generating demand forecast…' : activeView === 'validation' ? 'Validating AI models…' : 'Loading records…')
+    setStatus(activeView === 'demand' ? 'Calculating demand estimate…' : activeView === 'validation' ? 'Calculating prototype evaluation…' : activeView === 'user-feedback' ? 'Loading aggregate feedback…' : 'Loading records…')
     const path = activeView === 'demand'
       ? `/predictions/demand?${params}`
       : activeView === 'validation'
         ? '/predictions/validation'
+        : activeView === 'user-feedback'
+          ? '/admin/user-feedback'
         : activeView === 'privacy'
           ? '/admin/privacy/retention'
         : `/admin/${activeView}?${params}`
@@ -131,12 +137,12 @@ export default function AdminPage() {
           const detail = typeof result?.detail === 'string' ? result.detail : result?.detail?.message
           throw new Error(detail || 'Unable to load admin data.')
         }
-        const rows = activeView === 'privacy' ? result.policies : result
+        const rows = activeView === 'privacy' ? result.policies : activeView === 'user-feedback' ? [result] : result
         return { result: rows, total: Number(response.headers.get('X-Total-Count') || rows.length) }
       })
       .then((data) => {
         if (!data) return
-        if (activeView === 'validation') {
+        if (activeView === 'validation' || activeView === 'user-feedback') {
           setItems([data.result])
           setTotalCount(1)
           setStatus('')
@@ -217,6 +223,11 @@ export default function AdminPage() {
         highest: [...items].sort((a, b) => Number(b.predicted_demand) - Number(a.predicted_demand))[0]
       }
     : null
+  const validationSummary = activeView === 'validation'
+    && items[0]?.history_source === 'representative_synthetic_database_history'
+    ? items[0]
+    : null
+  const feedbackSummary = activeView === 'user-feedback' && items.length ? items[0] : null
   const supportsActions = ['employees', 'bookings', 'workspaces'].includes(activeView)
   const pageCount = Math.ceil(totalCount / pageSize)
 
@@ -239,7 +250,7 @@ export default function AdminPage() {
               setFilterValues({})
               setPage(0)
             }}>
-              {view === 'employees' ? 'Employees' : view === 'bookings' ? 'All Bookings' : view === 'login-history' ? 'Login History' : view === 'demand' ? 'Demand Forecast' : view === 'validation' ? 'AI Validation' : view === 'audit-log' ? 'Audit Log' : view === 'privacy' ? 'Privacy & Retention' : 'Workspaces'}
+              {view === 'employees' ? 'Employees' : view === 'bookings' ? 'All Bookings' : view === 'login-history' ? 'Login History' : view === 'demand' ? 'Demand Estimate' : view === 'validation' ? 'Prototype Evaluation' : view === 'user-feedback' ? 'User Feedback' : view === 'audit-log' ? 'Audit Log' : view === 'privacy' ? 'Privacy & Retention' : 'Workspaces'}
             </button>
           ))}
         </nav>
@@ -274,14 +285,26 @@ export default function AdminPage() {
               }
             }}>Run cleanup now</button>}
           </form>
-          {activeView === 'bookings' && <p className="admin-notice">Lunch and snacks are not recorded in the booking table.</p>}
           {activeView === 'privacy' && <p className="admin-notice">Cleanup runs automatically at backend startup and every 24 hours. Booking records are retained; deletion requests anonymize the employee account instead.</p>}
+          {validationSummary && <aside className="admin-notice data-provenance-notice" role="note">
+            <strong>Prototype evaluation — {validationSummary.production_ready ? 'readiness status changed' : 'not production-ready'}.</strong> The validation uses representative synthetic booking history, not live building occupancy. Current evaluation window: {validationSummary.total_confirmed_bookings} confirmed bookings across {validationSummary.distinct_booking_dates} dates{validationSummary.date_from && validationSummary.date_to ? ` (${validationSummary.date_from} to ${validationSummary.date_to})` : ''}. The leave-one-out hit rate uses {validationSummary.eligible_users} eligible users and is descriptive only; these metrics do not establish real-world forecast or recommendation accuracy.
+          </aside>}
+          {activeView === 'demand' && <aside className="admin-notice data-provenance-notice" role="note">
+            Demand figures use a heuristic weekday average with a capped recent-booking trend, not a trained time-series model. The 7-day booking rate is based on booking-record counts divided by catalog workspaces and days; it is not time-weighted, sensor-based, or live occupancy. The displayed history volume is not a statistical confidence interval.
+          </aside>}
+          {feedbackSummary && <aside className="admin-notice data-provenance-notice feedback-summary-notice" role="note">
+            <strong>{feedbackSummary.details_suppressed ? 'Collecting voluntary responses — no satisfaction results available yet.' : 'Aggregate voluntary survey feedback; this is not a completed user study.'}</strong>
+            {feedbackSummary.details_suppressed
+              ? ` Rating details and participation rates remain hidden until at least ${feedbackSummary.minimum_responses_for_summary} responses are received. Current response count: ${feedbackSummary.response_count}.`
+              : ` ${feedbackSummary.study_note}`}
+            <br />{feedbackSummary.privacy_note}
+          </aside>}
           {demandSummary && (
             <section className="demand-summary" aria-label="Demand forecast summary">
               <article><span>Total inventory</span><strong>{demandSummary.inventory}</strong></article>
               <article><span>Predicted bookings</span><strong>{Math.round(demandSummary.predicted)}</strong></article>
               <article><span>Highest demand</span><strong>{demandSummary.highest?.workspace_type || '—'}</strong></article>
-              <article><span>Forecast confidence</span><strong>{demandSummary.highest?.confidence || 'low'}</strong></article>
+              <article><span>History volume</span><strong>{demandSummary.highest?.history_volume || 'low'}</strong></article>
             </section>
           )}
           {status

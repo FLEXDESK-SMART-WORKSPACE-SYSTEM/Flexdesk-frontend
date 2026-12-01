@@ -43,9 +43,11 @@
     .heading .eyebrow { color: #d1fff3; font-size: 11px; font-weight: 800; letter-spacing: .2em; }
     .heading h1 { margin: 8px 0; font-size: clamp(28px, 4vw, 42px); letter-spacing: -.04em; }
     .heading p { max-width: 650px; margin: 0; color: rgba(255,255,255,.88); font-size: 14px; line-height: 1.55; }
+    .map-data-notice { padding: 11px 13px; border: 1px solid #f0d7a8; border-radius: 9px; color: #654d28; background: #fff8e9; font-size: 11px; line-height: 1.55; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; }
     .glass-card { min-width: 0; padding: clamp(18px, 2.5vw, 27px); border: 1px solid rgba(255,255,255,.72); border-radius: 19px; background: var(--card); box-shadow: 0 20px 44px rgba(7, 39, 38, .16); backdrop-filter: blur(16px); }
     .field { position: relative; margin-bottom: 16px; }
+    .field[hidden] { display: none; }
     .field:last-child { margin-bottom: 0; }
     .field label, .field-label { display: block; margin-bottom: 7px; color: #385457; font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
     .field input, .field select, .search-input {
@@ -81,6 +83,7 @@
     .all-day-hint { min-height: 17px; margin: 7px 0 0; color: #9a541d; font-size: 11px; font-weight: 700; }
     .form-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 20px; }
     .btn { min-height: 43px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 17px; border-radius: 10px; font-size: 13px; font-weight: 800; transition: transform .16s ease, filter .16s ease, opacity .16s ease; }
+    button[hidden] { display: none !important; }
     .btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.03); }
     .btn:disabled { opacity: .48; cursor: not-allowed; transform: none; }
     .btn-outline { border: 1px solid rgba(255,255,255,.88); color: white; background: rgba(255,255,255,.08); }
@@ -95,6 +98,7 @@
     .map-bay-picker select { min-width: 150px; max-width: 230px; height: 32px; padding: 0 9px; border: 1px solid #cbd9d1; border-radius: 8px; color: #203b35; background: #fff; font-size: 11px; }
     .map-title-row h1 { margin: 0 0 7px; color: #183c32; font-size: clamp(20px, 3vw, 29px); letter-spacing: -.03em; }
     .search-summary { color: #64776f; font-size: 12px; line-height: 1.6; }
+    .map-data-notice { margin: 10px 0 0; }
     .text-button { padding: 7px 0; border: 0; color: #9a4f20; background: transparent; font-size: 12px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
     .map-tools { position: sticky; top: 8px; z-index: 18; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding: 8px 10px; border: 1px solid #d6e1db; border-radius: 12px; background: rgba(255,255,255,.96); box-shadow: 0 8px 24px rgba(30,60,45,.10); backdrop-filter: blur(14px); }
     .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; color: #40594e; font-size: 11px; }
@@ -254,11 +258,20 @@
           <div class="heading">
             <div class="eyebrow">HOT DESK BOOKING</div>
             <h1 id="formTitle">Select Your Workspace</h1>
-            <p>Choose a location, floor, bay, and time. We will show live PostgreSQL availability for your search.</p>
+            <p>Choose a location, floor, bay, and time to check workspace availability.</p>
           </div>
           <form id="bookingForm" novalidate>
             <div class="form-grid">
               <section class="glass-card" aria-label="Location and date">
+                <div class="field">
+                  <label for="trainingLocationSelect">Locations with training rooms</label>
+                  <select id="trainingLocationSelect" disabled>
+                    <option value="">Loading training-room locations...</option>
+                  </select>
+                  <p class="help">Choose a location to jump to its training rooms.</p>
+                  <p id="trainingRoomStatus" class="help" role="status" aria-live="polite">Loading training-room locations...</p>
+                  <button class="btn btn-outline" id="trainingRoomRetry" type="button" hidden>Retry training-room locations</button>
+                </div>
                 <div class="field" id="locationField">
                   <label for="locationSearch">Location</label>
                   <input id="locationSearch" class="search-input" type="text" role="combobox" aria-autocomplete="list" aria-controls="locationOptions" aria-expanded="false" placeholder="Search or select a location" autocomplete="off">
@@ -289,9 +302,15 @@
                     <option value="Desk">Open Area</option>
                     <option value="Focus Room">Focus Room</option>
                     <option value="Meeting Room">Meeting Room</option>
+                    <option value="Training Room">Training Room</option>
                   </select>
                   <p class="help" id="typeHelp">Meeting rooms and focus rooms are available only on floors that have them.</p>
                   <p id="typeError" class="error" aria-live="polite"></p>
+                </div>
+                <div class="field" id="capacityField" hidden>
+                  <label for="capacitySelect">Capacity (people)</label>
+                  <select id="capacitySelect" aria-describedby="capacityHelp"></select>
+                  <p class="help" id="capacityHelp">Choose how many people need the room.</p>
                 </div>
                 <div class="field">
                   <span class="field-label">Time</span>
@@ -343,9 +362,10 @@
                 <button class="text-button" id="editSearch" type="button">Edit search</button>
               </div>
             </div>
+            <p class="map-data-notice" role="note"><strong>Illustrative floor plan:</strong> This visual is not an architectural or fire-safety drawing and may not map one-to-one to catalog records. Availability and reservations use the backend workspace record, not the drawing.</p>
             <div class="map-tools">
-              <div class="legend" aria-label="Desk availability legend">
-                <span><i class="swatch available"></i> Available</span>
+              <div class="legend" aria-label="Database booking status legend">
+              <span><i class="swatch available"></i> No FLEXDESK booking</span>
                 <span><i class="swatch booked"></i> Booked</span>
                 <span><i class="swatch selected"></i> Selected</span>
                 <span><i class="swatch unavailable"></i> Unavailable / Blocked</span>
@@ -382,8 +402,8 @@
           </div>
 
           <div id="mapViewport" class="viewport" aria-label="Scrollable floor map. Drag the map to pan; use plus and minus to zoom.">
-            <div id="mapLoading" class="map-loading" hidden><div><i class="spinner"></i>Checking live availability...</div></div>
-            <svg id="floorPlan" class="floor-svg" role="group" aria-label="Interactive CAD-style office floor plan"></svg>
+            <div id="mapLoading" class="map-loading" hidden><div><i class="spinner"></i>Checking FLEXDESK booking records...</div></div>
+            <svg id="floorPlan" class="floor-svg" role="group" aria-label="Illustrative interactive workspace layout"></svg>
             <div class="minimap" id="minimap" aria-label="Floor-plan minimap; drag the blue window to pan">
               <svg id="minimapSvg" viewBox="0 0 4800 1600" role="img" aria-label="Minimap"></svg>
             </div>
@@ -408,7 +428,7 @@
   <dialog id="confirmDialog" aria-labelledby="confirmTitle">
     <div class="modal-content">
       <h2 id="confirmTitle">Confirm booking</h2>
-      <p>Review your live booking details before confirming.</p>
+      <p>Review the selected catalog record. This illustrative floor plan is not a building or safety drawing.</p>
       <dl class="confirm-list" id="confirmDetails"></dl>
       <p class="booking-feedback" id="bookingFeedback" role="status" aria-live="polite"></p>
       <div class="modal-actions">
@@ -559,7 +579,8 @@
           room("CONF-01", "CONFERENCE ROOM", "Meeting Room", 20, 2145, 80, 350, 185, "conference", "conference", "20 seats  |  display wall"),
           room("BOARD-ROOM", "BOARD ROOM", "Meeting Room", 16, 3260, 80, 330, 210, "conference", "meeting", "16 seats", "Board Room"),
           room("VC-ROOM", "VIDEO CONFERENCE ROOM", "Meeting Room", 10, 2505, 80, 260, 185, "meeting", "meeting", "Camera  |  display"),
-          room("TRAINING", "TRAINING ROOM", "Meeting Room", 30, 2780, 80, 450, 250, "training", "training", "Classroom  |  30 people"),
+          room("TRAINING-01", "TRAINING ROOM 1", "Training Room", 20, 2780, 80, 205, 250, "training", "training", "Classroom"),
+          room("TRAINING-02", "TRAINING ROOM 2", "Training Room", 20, 2990, 80, 195, 250, "training", "training", "Classroom"),
           room("WASH-MALE", "MALE WASHROOM", "Amenity", 0, 1540, 530, 230, 170, "washroom", "washrooms", "Cubicles  |  basins"),
           room("WASH-FEMALE", "FEMALE WASHROOM", "Amenity", 0, 1780, 530, 230, 170, "washroom", "washrooms", "Cubicles  |  basins"),
           room("WASH-UNIVERSAL", "UNIVERSAL / ACCESSIBLE WC", "Amenity", 0, 1540, 700, 165, 130, "washroom", "washrooms", "Accessible"),
@@ -595,7 +616,7 @@
     };
     const state = {
       location: "", floor: "", bay: "", bookingType: "Desk", date: localDate(new Date()),
-      from: "09:00", to: "17:00", allDay: false, lunch: false, snacks: false,
+      from: "09:00", to: "17:00", capacity: 1, allDay: false, lunch: false, snacks: false,
       searchTouched: false, attempted: false, selected: new Set(), availability: new Map(), bookedSlots: new Map(),
       calendarMonth: new Date(), layout: null, zoom: .25, layoutId: "", viewBox: null,
       layers: { desks: true, meeting: true, amenity: true, service: true }
@@ -609,9 +630,12 @@
     const formScreen = $("#formScreen"), mapScreen = $("#mapScreen");
     const locationInput = $("#locationSearch"), locationOptions = $("#locationOptions");
     const floorSelect = $("#floorSelect"), baySelect = $("#baySelect"), typeSelect = $("#typeSelect");
+    const trainingLocationSelect = $("#trainingLocationSelect");
+    const capacitySelect = $("#capacitySelect"), capacityField = $("#capacityField");
     const fromSelect = $("#fromTime"), toSelect = $("#toTime");
     const form = $("#bookingForm"), plan = $("#floorPlan"), viewport = $("#mapViewport");
     let toastTimer = 0, liveRefreshTimer = 0, locationActiveIndex = -1, panPointer = null, pointers = new Map(), pinchDistance = null;
+    let trainingRoomLocations = [];
 
     function localDate(date) {
       return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -626,13 +650,45 @@
         return `${hour}:${minute}`;
       });
     }
+    function minimumStartTime(dateValue) {
+      if (dateValue !== localDate(new Date())) return null;
+      const now = new Date();
+      const currentMinute = now.getHours() * 60 + now.getMinutes() + (now.getSeconds() > 0 ? 1 : 0);
+      const minutes = Math.ceil(currentMinute / 15) * 15;
+      if (minutes >= 24 * 60) return "24:00";
+      return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+    }
+    function fillStartTimeSelect(selected) {
+      const earliest = minimumStartTime(state.date);
+      const times = timeOptions().filter((time) => earliest === null || time >= earliest);
+      fromSelect.innerHTML = times.map((time) => `<option value="${time}" ${time === selected ? "selected" : ""}>${time}</option>`).join("");
+    }
     function fillTimeSelect(select, selected) {
       select.innerHTML = timeOptions().map((time) => `<option value="${time}" ${time === selected ? "selected" : ""}>${time}</option>`).join("");
     }
     function fillSelect(select, values, prompt) {
       select.innerHTML = `<option value="">${escapeHtml(prompt)}</option>` + values.map((value) => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join("");
     }
+    function syncCapacityOptions() {
+      const maxCapacity = state.bookingType === "Focus Room" ? 2 : ["Meeting Room", "Training Room"].includes(state.bookingType) ? 20 : 1;
+      capacityField.hidden = state.bookingType === "Desk";
+      if (state.bookingType === "Desk") {
+        state.capacity = 1;
+        return;
+      }
+      if (state.capacity > maxCapacity || state.capacity < 1) state.capacity = 1;
+      capacitySelect.innerHTML = Array.from({ length: maxCapacity }, (_, index) => {
+        const capacity = index + 1;
+        return `<option value="${capacity}" ${capacity === state.capacity ? "selected" : ""}>${capacity} ${capacity === 1 ? "person" : "people"}</option>`;
+      }).join("");
+      $("#capacityHelp").textContent = state.bookingType === "Focus Room"
+        ? "Focus rooms accommodate up to 2 people."
+        : state.bookingType === "Training Room"
+          ? "Training rooms accommodate up to 20 people."
+          : "Meeting rooms accommodate up to 20 people.";
+    }
     function chooseLocation(name) {
+      trainingLocationSelect.value = "";
       state.location = name;
       state.floor = "";
       state.bay = "Open Area";
@@ -712,6 +768,7 @@
       const key = canonicalBayKey(bay);
       if (key === "focus area") return "Focus Room";
       if (key === "meeting area") return "Meeting Room";
+      if (key === "training room") return "Training Room";
       return "Desk";
     }
     function workspaceTypesForBay(bay) {
@@ -720,17 +777,19 @@
     function workspaceTypesForBookingType(bookingType) {
       if (bookingType === "Focus Room") return ["focus room"];
       if (bookingType === "Meeting Room") return ["meeting room"];
+      if (bookingType === "Training Room") return ["training room"];
       return ["desk", "hot desk"];
     }
     function isCommonBay(bay) {
       return ["open area", "focus area", "meeting area"].includes(canonicalBayKey(bay));
     }
     function isBookableRoom(item) {
-      return item.type === "Meeting Room" || item.type === "Focus Room";
+      return item.type === "Meeting Room" || item.type === "Focus Room" || item.type === "Training Room";
     }
     function bayMatchesItem(item) {
       if (state.bay === "Focus Area") return item.type === "Focus Room";
       if (state.bay === "Meeting Area") return item.type === "Meeting Room";
+      if (state.bay === "Training Room") return item.type === "Training Room";
       if (state.bay === "Open Area") return item.type === "Desk" && (item.bay || "Open Area") === "Open Area";
       return item.bay === state.bay;
     }
@@ -741,8 +800,11 @@
       return value >= today && date.getDay() !== 0 && date.getDay() !== 6 && !HOLIDAYS.has(value);
     }
     function timeRangeValid() {
+      if (minimumStartTime(state.date) === "24:00") return false;
       if (state.allDay) return state.bookingType !== "Focus Room";
       if (!fromSelect.value || !toSelect.value || toSelect.value <= fromSelect.value) return false;
+      const earliestStart = minimumStartTime(state.date);
+      if (earliestStart !== null && fromSelect.value < earliestStart) return false;
       if (state.bookingType !== "Focus Room") return true;
       const [startHour, startMinute] = fromSelect.value.split(":").map(Number);
       const [endHour, endMinute] = toSelect.value.split(":").map(Number);
@@ -756,7 +818,9 @@
       $("#typeError").textContent = visible && !state.bookingType ? "Choose a booking type." : "";
       $("#dateError").textContent = visible && !validDate(state.date) ? "Choose a future weekday that is not a holiday." : "";
       $("#timeError").textContent = visible && !timeRangeValid()
-        ? state.bookingType === "Focus Room"
+        ? minimumStartTime(state.date) === "24:00"
+          ? "No booking start times remain today. Choose another date."
+          : state.bookingType === "Focus Room"
           ? "Focus room bookings are limited to 4 hours. Choose an earlier end time."
           : "End time must be later than the start time."
         : "";
@@ -769,8 +833,20 @@
       state.bay = baySelect.value;
       typeSelect.disabled = !state.floor || ![...typeSelect.options].some((option) => !option.disabled);
       state.bookingType = typeSelect.value;
+      syncCapacityOptions();
+      state.capacity = state.bookingType === "Desk" ? 1 : Number(capacitySelect.value || state.capacity || 1);
       state.from = fromSelect.value;
       state.to = toSelect.value;
+      const earliestStart = minimumStartTime(state.date);
+      if (earliestStart !== null && (!state.from || state.from < earliestStart)) {
+        state.from = earliestStart === "24:00" ? "" : earliestStart;
+        fillStartTimeSelect(state.from);
+        if (state.from && state.to <= state.from) {
+          const endMinutes = Math.min(23 * 60 + 45, Number(state.from.slice(0, 2)) * 60 + Number(state.from.slice(3)) + 60);
+          state.to = `${String(Math.floor(endMinutes / 60)).padStart(2, "0")}:${String(endMinutes % 60).padStart(2, "0")}`;
+          fillTimeSelect(toSelect, state.to);
+        }
+      }
       const allDayControl = $("#allDay");
       allDayControl.disabled = state.bookingType === "Focus Room";
       if (allDayControl.disabled) allDayControl.checked = false;
@@ -781,7 +857,9 @@
       toSelect.disabled = state.allDay;
       $("#allDayHint").textContent = state.bookingType === "Focus Room"
         ? "Focus room bookings are limited to 4 hours."
-        : state.allDay && state.date === localDate(new Date())
+        : state.date === localDate(new Date()) && !state.allDay
+          ? `Today's start time uses the next available 15-minute slot (${minimumStartTime(state.date) || "none remaining"}). Future dates start at 9:00 AM.`
+          : state.allDay && state.date === localDate(new Date())
           ? `For today, all-day booking starts at the current time (${new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}).`
           : "";
       $("#checkAvailability").disabled = !formIsValid();
@@ -816,6 +894,8 @@
       $("#calNext").addEventListener("click", () => shiftCalendar(1));
       calendar.querySelectorAll("[data-date]").forEach((button) => button.addEventListener("click", () => {
         state.date = button.dataset.date;
+        state.from = state.date === localDate(new Date()) ? minimumStartTime(state.date) || "" : "09:00";
+        fillStartTimeSelect(state.from);
         state.calendarMonth = new Date(`${state.date}T00:00:00`);
         renderCalendar();
         updateValidation();
@@ -880,6 +960,50 @@
       return liveHierarchy;
     }
 
+    async function getTrainingRoomLocations() {
+      const hierarchy = await getLiveHierarchy();
+      return hierarchy.flatMap((location) => (location.floors || []).flatMap((floor) => {
+        const bay = (floor.bays || []).find((item) =>
+          item.workspaces?.some((workspace) => normalizeName(workspace.type) === "training room")
+        );
+        return bay ? [{ location: location.name, floor: floor.name, bay: bay.name }] : [];
+      }));
+    }
+
+    async function populateTrainingRoomLocations() {
+      const retryButton = $("#trainingRoomRetry");
+      const status = $("#trainingRoomStatus");
+      trainingLocationSelect.disabled = true;
+      retryButton.hidden = true;
+      retryButton.disabled = true;
+      status.textContent = "Loading training-room locations...";
+      try {
+        trainingRoomLocations = await getTrainingRoomLocations();
+        if (!trainingRoomLocations.length) {
+          liveHierarchy = null;
+          trainingLocationSelect.innerHTML = `<option value="">No training-room locations found</option>`;
+          status.textContent = "No training-room locations were returned. You can try loading them again.";
+          retryButton.hidden = false;
+          return;
+        }
+        trainingLocationSelect.innerHTML = `<option value="">Select a training-room location</option>` +
+          trainingRoomLocations.map((item, index) =>
+            `<option value="${index}">${escapeHtml(item.location)} — ${escapeHtml(item.floor)}</option>`
+          ).join("");
+        trainingLocationSelect.disabled = false;
+        status.textContent = "";
+      } catch (error) {
+        liveHierarchy = null;
+        trainingRoomLocations = [];
+        trainingLocationSelect.innerHTML = `<option value="">Training-room locations unavailable</option>`;
+        status.textContent = `Could not load training-room locations: ${error.message}`;
+        retryButton.hidden = false;
+        showToast(`Could not load training-room locations: ${error.message}`);
+      } finally {
+        retryButton.disabled = false;
+      }
+    }
+
     function findLiveLocation(locationName) {
       const target = normalizeName(locationName);
       return liveHierarchy?.find((location) => normalizeName(location.name) === target);
@@ -934,12 +1058,15 @@
           const workspaceType = normalizeName(workspace.type);
           return requestedType === "focus room"
             ? workspaceType === "focus room"
+            : requestedType === "training room"
+              ? workspaceType === "training room"
             : workspaceType === "meeting room" || workspaceType.includes("meeting") || workspaceType.includes("board");
         });
         const match = index >= 0 ? rooms.splice(index, 1)[0] : null;
         const workspace = match?.workspace;
         room.realWorkspaceId = workspace?.id || null;
         room.realWorkspaceName = workspace?.name || room.name;
+        if (workspace) room.capacity = workspace.capacity;
         room.bay = match?.bayName || room.bay;
         room.status = workspace ? "available" : "unavailable";
       });
@@ -968,7 +1095,8 @@
         return {
           Desk: types.has("desk") || types.has("hot desk"),
           "Focus Room": types.has("focus room"),
-          "Meeting Room": types.has("meeting room")
+          "Meeting Room": types.has("meeting room"),
+          "Training Room": types.has("training room")
         };
       },
       async getBayForBookingType(location, floor, bookingType) {
@@ -988,6 +1116,7 @@
         const types = workspaceTypesForBay(bay);
         if (types.has("desk") || types.has("hot desk")) return "Desk";
         if (types.has("focus room")) return "Focus Room";
+        if (types.has("training room")) return "Training Room";
         if (types.has("meeting room")) return "Meeting Room";
         return bookingTypeForBay(bayName);
       },
@@ -1032,7 +1161,7 @@
         zones,
         location, floor, bay,
         desks: createDeskPositions(zones),
-        rooms: spaces.filter((entry) => entry.type === "Meeting Room" || entry.type === "Focus Room"),
+        rooms: spaces.filter((entry) => entry.type === "Meeting Room" || entry.type === "Focus Room" || entry.type === "Training Room"),
         spaces,
         areas: AREA_DEFS.map((area) => ({ ...area }))
       };
@@ -1062,7 +1191,7 @@
         booking_date: search.date,
         start_time: start,
         end_time: end,
-        capacity: "1"
+        capacity: String(search.capacity || 1)
       });
       if (liveLocation?.id) params.set("location_id", String(liveLocation.id));
       if (liveFloor?.id) params.set("floor_id", String(liveFloor.id));
@@ -1102,7 +1231,9 @@
           workspace_ids: realItems.map((item) => item.realWorkspaceId),
           booking_date: search.date,
           start_time: start,
-          end_time: end
+          end_time: end,
+          lunch: Boolean(search.lunch),
+          snacks: Boolean(search.snacks)
         })
       });
       return realItems.map((item, index) => {
@@ -1133,7 +1264,7 @@
     function getSearch() {
       return {
         location: state.location, floor: state.floor, bay: state.bay, bookingType: state.bookingType,
-        date: state.date, from: state.from, to: state.to, allDay: state.allDay,
+        date: state.date, from: state.from, to: state.to, allDay: state.allDay, capacity: state.capacity,
         lunch: state.lunch, snacks: state.snacks
       };
     }
@@ -1167,6 +1298,50 @@
         showToast(`Could not load ${nextType.toLowerCase()} inventory: ${error.message}`);
       }
     }
+    async function updateFloorSelection() {
+      state.floor = floorSelect.value;
+      state.layoutId = "";
+      state.selected.clear();
+      const bays = state.floor ? await liveApi.getBays(state.location, state.floor) : [];
+      const availableTypes = state.floor
+        ? await liveApi.getBookingTypes(state.location, state.floor)
+        : { Desk: false, "Focus Room": false, "Meeting Room": false, "Training Room": false };
+      [...typeSelect.options].forEach((option) => {
+        option.disabled = !availableTypes[option.value];
+      });
+      const bookingType = availableTypes[state.bookingType]
+        ? state.bookingType
+        : ["Desk", "Focus Room", "Meeting Room", "Training Room"].find((type) => availableTypes[type]) || "Desk";
+      state.bookingType = bookingType;
+      const matchingBay = state.floor
+        ? await liveApi.getBayForBookingType(state.location, state.floor, bookingType)
+        : null;
+      state.bay = matchingBay || bays[0] || "Open Area";
+      typeSelect.value = state.bookingType;
+      typeSelect.disabled = !state.floor || !Object.values(availableTypes).some(Boolean);
+      fillSelect(baySelect, state.floor ? bays : COMMON_BAYS, state.floor ? "Select a bay" : "Choose a floor first");
+      baySelect.value = state.bay;
+      baySelect.disabled = !state.floor;
+      updateValidation();
+    }
+    async function selectTrainingRoomLocation() {
+      const index = Number(trainingLocationSelect.value);
+      if (!Number.isInteger(index) || !trainingRoomLocations[index]) return;
+      const selectedLocation = trainingRoomLocations[index];
+      chooseLocation(selectedLocation.location);
+      const floors = await liveApi.getFloors(selectedLocation.location);
+      fillSelect(floorSelect, floors, "Select a floor");
+      floorSelect.value = selectedLocation.floor;
+      await updateFloorSelection();
+      state.bookingType = "Training Room";
+      state.bay = selectedLocation.bay;
+      typeSelect.value = state.bookingType;
+      typeSelect.disabled = false;
+      baySelect.value = state.bay;
+      trainingLocationSelect.value = String(index);
+      syncCapacityOptions();
+      updateValidation();
+    }
     async function checkAvailability(event) {
       event.preventDefault();
       state.attempted = true;
@@ -1190,7 +1365,7 @@
         renderSelectionSummary();
       } catch (error) {
         setScreen("form");
-        showToast(`Could not load live availability: ${error.message}`);
+        showToast(`Could not load workspace booking availability: ${error.message}`);
       } finally {
         $("#mapLoading").hidden = true;
       }
@@ -1198,7 +1373,10 @@
     function renderSearchSummary() {
       const time = state.allDay ? `All Day${state.date === localDate(new Date()) ? ` (from ${localClockTime()})` : ""}` : `${state.from}-${state.to}`;
       $("#searchSummary").textContent = `${state.location}  |  ${state.floor}  |  ${state.bay}  |  ${state.bookingType}  |  ${formatDate(state.date)}  |  ${time}`;
-      fillSelect($("#mapBaySelect"), getBays(state.location, state.floor), "Select a bay");
+      const liveLocation = findLiveLocation(state.location);
+      const liveFloor = findLiveFloor(liveLocation, state.floor);
+      const bays = liveFloor?.bays?.map((bay) => bay.name) || getBays(state.location, state.floor);
+      fillSelect($("#mapBaySelect"), bays, "Select a bay");
       $("#mapBaySelect").value = state.bay;
     }
     async function changeMapBay() {
@@ -1210,13 +1388,16 @@
       if (isCommonBay(nextBay)) state.bookingType = bookingTypeForBay(nextBay);
       state.selected.clear();
       baySelect.value = nextBay;
-      $("#typeSelect").value = state.bookingType;
-      $("#typeSelect").disabled = isCommonBay(nextBay);
-      updateValidation();
-      renderSelectionSummary();
       $("#mapBaySelect").disabled = true;
       $("#mapLoading").hidden = false;
       try {
+        if (!isCommonBay(nextBay)) {
+          state.bookingType = await liveApi.getBookingTypeForBay(state.location, state.floor, nextBay);
+        }
+        $("#typeSelect").value = state.bookingType;
+        $("#typeSelect").disabled = isCommonBay(nextBay);
+        updateValidation();
+        renderSelectionSummary();
         state.layout = await liveApi.getFloorLayout(state.location, state.floor, state.bay);
         const availability = await liveApi.getAvailability(getSearch(), state.layout);
         state.availability = availability.availability;
@@ -1234,7 +1415,7 @@
         $("#typeSelect").disabled = isCommonBay(previousBay);
         updateValidation();
         renderSearchSummary();
-        showToast(`Could not load live availability: ${error.message}`);
+        showToast(`Could not load workspace booking availability: ${error.message}`);
       } finally {
         $("#mapBaySelect").disabled = false;
         $("#mapLoading").hidden = true;
@@ -1650,9 +1831,11 @@
     function renderConfirmDetails() {
       const time = state.allDay ? `All Day${state.date === localDate(new Date()) ? ` from ${localClockTime()}` : ""}` : `${state.from}-${state.to}`;
       const selected = [...state.selected];
+      const backendWorkspaceIds = selected.map((id) => findItem(id)?.realWorkspaceId).filter(Boolean);
       const lines = [
-        ["Location", state.location], ["Floor / Bay", `${state.floor} / ${state.bay}`],
-        ["Booking type", state.bookingType], ["Workspace(s)", selected.map(selectionLabel).join(", ")],
+      ["Location", state.location], ["Floor / Bay", `${state.floor} / ${state.bay}`],
+      ["Booking type", state.bookingType], ["Workspace(s)", selected.map(selectionLabel).join(", ")],
+      ["Backend workspace record ID(s)", backendWorkspaceIds.join(", ") || "Not mapped"],
         ["Date", formatDate(state.date)], ["Time", time],
         ["Add-ons", [state.lunch && "Lunch", state.snacks && "Snacks"].filter(Boolean).join(", ") || "None"]
       ];
@@ -1832,21 +2015,23 @@
       if (window.history.length > 1) window.history.back();
       else showToast("Your form is saved on this page. Use Edit search to return without losing it.");
     }
-    function restoreFormFromState() {
+    async function restoreFormFromState() {
       if (state.location) locationInput.value = state.location;
-      fillSelect(floorSelect, state.location ? getFloorsForLocation(state.location) : [], state.location ? "Select a floor" : "Choose a location first");
+      const floors = state.location ? await liveApi.getFloors(state.location) : [];
+      fillSelect(floorSelect, floors, state.location ? "Select a floor" : "Choose a location first");
       floorSelect.disabled = !state.location;
       if (state.floor) floorSelect.value = state.floor;
-      fillSelect(baySelect, state.floor ? getBays(state.location, state.floor) : COMMON_BAYS, state.floor ? "Select a bay" : "Choose a floor first");
+      const bays = state.floor ? await liveApi.getBays(state.location, state.floor) : COMMON_BAYS;
+      fillSelect(baySelect, bays, state.floor ? "Select a bay" : "Choose a floor first");
       baySelect.disabled = !state.floor;
-      if (state.bay && getBays(state.location, state.floor).includes(state.bay)) baySelect.value = state.bay;
+      if (state.bay && bays.includes(state.bay)) baySelect.value = state.bay;
       else if (state.floor) baySelect.value = "Open Area";
       else baySelect.value = state.bay || "Open Area";
       $("#typeSelect").value = state.bookingType;
       $("#allDay").checked = state.allDay;
       $("#lunch").checked = state.lunch;
       $("#snacks").checked = state.snacks;
-      fillTimeSelect(fromSelect, state.from);
+      fillStartTimeSelect(state.from);
       fillTimeSelect(toSelect, state.to);
       renderCalendar();
       updateValidation();
@@ -1864,11 +2049,16 @@
         }
       }, 15000);
       window.addEventListener("beforeunload", () => window.clearInterval(liveRefreshTimer));
-      fillTimeSelect(fromSelect, state.from);
+      state.from = state.date === localDate(new Date()) ? minimumStartTime(state.date) || "" : "09:00";
+      fillStartTimeSelect(state.from);
       fillTimeSelect(toSelect, state.to);
       renderCalendar();
       updateValidation();
       locationInput.addEventListener("focus", () => renderLocationOptions(locationInput.value));
+      trainingLocationSelect.addEventListener("change", () => {
+        selectTrainingRoomLocation().catch((error) => showToast(`Could not load training-room location: ${error.message}`));
+      });
+      $("#trainingRoomRetry").addEventListener("click", () => populateTrainingRoomLocations());
       locationInput.addEventListener("input", handleLocationInput);
       locationInput.addEventListener("keydown", (event) => {
         const options = [...locationOptions.querySelectorAll("[data-location]")];
@@ -1893,31 +2083,8 @@
           $("#areaLegendToggle").setAttribute("aria-expanded", "false");
         }
       });
-      floorSelect.addEventListener("change", async () => {
-        state.floor = floorSelect.value;
-        state.layoutId = "";
-        state.selected.clear();
-        const bays = state.floor ? await liveApi.getBays(state.location, state.floor) : [];
-        const availableTypes = state.floor
-          ? await liveApi.getBookingTypes(state.location, state.floor)
-          : { Desk: false, "Focus Room": false, "Meeting Room": false };
-        [...typeSelect.options].forEach((option) => {
-          option.disabled = !availableTypes[option.value];
-        });
-        const bookingType = availableTypes[state.bookingType]
-          ? state.bookingType
-          : ["Desk", "Focus Room", "Meeting Room"].find((type) => availableTypes[type]) || "Desk";
-        state.bookingType = bookingType;
-        const matchingBay = state.floor
-          ? await liveApi.getBayForBookingType(state.location, state.floor, bookingType)
-          : null;
-        state.bay = matchingBay || bays[0] || "Open Area";
-        typeSelect.value = state.bookingType;
-        typeSelect.disabled = !state.floor || !Object.values(availableTypes).some(Boolean);
-        fillSelect(baySelect, state.floor ? bays : COMMON_BAYS, state.floor ? "Select a bay" : "Choose a floor first");
-        baySelect.value = state.bay;
-        baySelect.disabled = !state.floor;
-        updateValidation();
+      floorSelect.addEventListener("change", () => {
+        updateFloorSelection().catch((error) => showToast(`Could not load floor inventory: ${error.message}`));
       });
       baySelect.addEventListener("change", async () => {
         state.bay = baySelect.value;
@@ -1927,14 +2094,22 @@
         updateValidation();
       });
       typeSelect.addEventListener("change", changeBookingType);
+      capacitySelect.addEventListener("change", () => {
+        state.capacity = Number(capacitySelect.value);
+        updateValidation();
+      });
       $("#mapBaySelect").addEventListener("change", changeMapBay);
       fromSelect.addEventListener("change", updateValidation);
       toSelect.addEventListener("change", updateValidation);
       ["allDay", "lunch", "snacks"].forEach((id) => $(`#${id}`).addEventListener("change", updateValidation));
       form.addEventListener("submit", checkAvailability);
       $("#formBack").addEventListener("click", navigateBack);
-      $("#editSearch").addEventListener("click", restoreFormFromState);
-      $("#mapBack").addEventListener("click", restoreFormFromState);
+      $("#editSearch").addEventListener("click", () => {
+        restoreFormFromState().catch((error) => showToast(`Could not restore search: ${error.message}`));
+      });
+      $("#mapBack").addEventListener("click", () => {
+        restoreFormFromState().catch((error) => showToast(`Could not restore search: ${error.message}`));
+      });
       $("#zoomIn").addEventListener("click", () => changeZoom(.15));
       $("#zoomOut").addEventListener("click", () => changeZoom(-.15));
       $("#resetView").addEventListener("click", resetView);
@@ -1972,6 +2147,7 @@
         else renderMinimap();
       });
       setupMinimap();
+      populateTrainingRoomLocations();
     }
     initialize();
   </script>

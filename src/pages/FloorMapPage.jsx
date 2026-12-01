@@ -13,7 +13,7 @@ export default function FloorMapPage() {
   const [assistantInput, setAssistantInput] = useState('Find me a quiet desk with a monitor tomorrow')
   const [assistantLoading, setAssistantLoading] = useState(false)
   const [assistantMessages, setAssistantMessages] = useState([
-    { role: 'assistant', text: 'Hi! Tell me the date, location, workspace type, time, and facilities you need.' }
+    { role: 'assistant', text: 'I use keyword and pattern matching, not an LLM. Tell me the date, location, workspace type, time, and facilities you need. If you omit a time, I use 09:00-17:00.' }
   ])
 
   useEffect(() => {
@@ -47,7 +47,7 @@ export default function FloorMapPage() {
             floor_id: floor?.id || null,
             bay_id: bay?.id || null,
             workspace_type: criteria.bookingType?.toLowerCase() || null,
-            capacity: 1,
+            capacity: criteria.capacity || 1,
             required_facilities: [],
             limit: 3
           })
@@ -138,7 +138,8 @@ export default function FloorMapPage() {
           role: 'assistant',
           text: result.answer,
           recommendations: result.recommendations,
-          criteria: result.criteria
+          criteria: result.criteria,
+          timeAssumption: result.time_assumption
         }
       ])
     } catch (cause) {
@@ -174,11 +175,12 @@ export default function FloorMapPage() {
   }
 
   return <>
-    {recommendationsOpen && <aside className="ai-recommendations" aria-label="AI workspace recommendations" aria-live="polite">
+    {recommendationsOpen && <aside className="ai-recommendations" aria-label="Rule-based workspace recommendations" aria-live="polite">
       <div className="ai-recommendations-heading">
-        <span>AI recommendations</span>
+        <span>Workspace recommendations</span>
         <strong>{recommendationsLoading ? 'Finding matches…' : `${recommendations.length} matches`}</strong>
       </div>
+      <p>Rule-based ranking from availability, preferences, and your confirmed booking history; no learned model is used.</p>
       {!recommendationsLoading && recommendations.length === 0 && <p>No matches for this search yet. Try another date, time, or workspace type.</p>}
       <div className="ai-recommendation-list">
         {recommendations.map(({ workspace, score, reasons }) => (
@@ -187,7 +189,7 @@ export default function FloorMapPage() {
               <strong>{workspace.name}</strong>
               <span>{workspace.workspace_type} · capacity {workspace.capacity}</span>
             </div>
-            <div className="ai-recommendation-score">{score}<small>match</small></div>
+            <div className="ai-recommendation-score">{score}<small>score</small></div>
             <p>{reasons?.[0] || 'Available for your selected time'}</p>
             <button type="button" className="ai-recommendation-action" onClick={() => reserveRecommendation({ workspace, score, reasons })}>Reserve</button>
           </article>
@@ -207,7 +209,7 @@ export default function FloorMapPage() {
         }
       }}
     >
-      ✳ <span>AI Recommendations</span>
+      ✳ <span>Workspace Recommendations</span>
     </button>
     <button type="button" className="assistant-launcher" aria-expanded={assistantOpen} onClick={() => {
       const opening = !assistantOpen
@@ -215,12 +217,13 @@ export default function FloorMapPage() {
       if (opening) setRecommendationsOpen(false)
     }}>☏ <span>Workspace Assistant</span></button>
     {assistantOpen && <aside className="assistant-panel" aria-label="Workspace assistant">
-      <header><div><strong>FLEXDESK Assistant</strong><span>Find and book a workspace</span></div><button type="button" aria-label="Close assistant" onClick={() => setAssistantOpen(false)}>×</button></header>
+      <header><div><strong>FLEXDESK Assistant</strong><span>Keyword-based search helper · not an LLM</span></div><button type="button" aria-label="Close assistant" onClick={() => setAssistantOpen(false)}>×</button></header>
       <div className="assistant-messages">
         {assistantLoading && <div className="assistant-message assistant"><p>Searching available workspaces…</p></div>}
         {assistantMessages.map((message, index) => (
           <div className={`assistant-message ${message.role}`} key={index}>
             <p>{message.text}</p>
+            {message.timeAssumption && <small className="assistant-assumption">{message.timeAssumption}</small>}
             {message.recommendations?.map((item) => (
               <article className="assistant-result" key={item.workspace.id}>
                 <div><strong>{item.workspace.name}</strong><span>{item.location_name} · {item.floor_name} · {item.bay_name}</span></div>
