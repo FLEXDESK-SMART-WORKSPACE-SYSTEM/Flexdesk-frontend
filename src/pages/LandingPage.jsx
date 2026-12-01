@@ -76,7 +76,6 @@ export default function LandingPage() {
             <h1>FLEXDESK</h1>
             <h2>Smart Workspace.<br /><em>Smarter Workdays.</em></h2>
             <p>Find, book and manage workspaces in a prototype using a seeded sample catalog and database-backed booking records.</p>
-            <p className="landing-data-note" role="note">Demo data: office locations and workspaces are sample records. Live building occupancy is not connected.</p>
             <div className="hero-actions">
               <BookingLink className="landing-button button-dark">Book a Desk <span>→</span></BookingLink>
               <a className="landing-button button-light" href="#workspace-types">Explore Workspace <span>↘</span></a>
