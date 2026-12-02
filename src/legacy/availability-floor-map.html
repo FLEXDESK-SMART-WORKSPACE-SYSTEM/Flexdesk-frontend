@@ -74,6 +74,8 @@
     .cal-day:hover:not(:disabled) { background: #e1f2ec; }
     .cal-day.today { box-shadow: inset 0 0 0 1px #159b83; font-weight: 800; }
     .cal-day.selected { color: #fff; background: #087e83; font-weight: 800; }
+    .cal-day.in-range { background: #dcefeb; }
+    .cal-day.range-end { color: #fff; background: #087e83; font-weight: 800; }
     .cal-day:disabled { color: #b4bdbd; background: #f0f2f1; cursor: not-allowed; text-decoration: line-through; }
     .cal-day:disabled.weekend { color: #c58c91; }
     .cal-day.weekend:not(:disabled) { color: #c64049; }
@@ -626,7 +628,8 @@
       "layout-b": { mirror: true, variant: "East cafeteria  |  B" }
     };
     const state = {
-      location: "", floor: "", bay: "", bookingType: "Desk", date: localDate(new Date()),
+      location: "", floor: "", bay: "", bookingType: "Desk", date: localDate(new Date()), endDate: localDate(new Date()),
+      selectingDateRangeEnd: false,
       from: "09:00", to: "17:00", capacity: 1, allDay: false, lunch: false, snacks: false,
       searchTouched: false, attempted: false, selected: new Set(), availability: new Map(), bookedSlots: new Map(),
       calendarMonth: new Date(), layout: null, zoom: .25, layoutId: "", viewBox: null,
@@ -812,6 +815,37 @@
       const today = localDate(new Date());
       return value >= today && date.getDay() !== 0 && date.getDay() !== 6 && !HOLIDAYS.has(value);
     }
+    function bookingDatesForRange(startDate, endDate) {
+      if (!startDate || !endDate || endDate < startDate) return [];
+      const dates = [];
+      const current = new Date(`${startDate}T00:00:00`);
+      while (localDate(current) <= endDate) {
+        const value = localDate(current);
+        if (validDate(value)) dates.push(value);
+        current.setDate(current.getDate() + 1);
+      }
+      return dates;
+    }
+    function supportsMultiDayBooking() {
+      if (state.bookingType === "Meeting Room") return true;
+      if (state.bookingType !== "Desk") return false;
+      const location = findLiveLocation(state.location);
+      const floor = findLiveFloor(location, state.floor);
+      const bay = floor?.bays?.find((item) => normalizeName(item.name) === normalizeName(state.bay));
+      return normalizeName(state.bay) === "open area" || normalizeName(bay?.type) === "open";
+    }
+    function maxWorkingDaysForType() {
+      if (state.bookingType === "Desk" && supportsMultiDayBooking()) return 10;
+      if (state.bookingType === "Meeting Room") return 5;
+      return 1;
+    }
+    function dateRangeIsValid() {
+      if (!validDate(state.date)) return false;
+      if (maxWorkingDaysForType() === 1) return state.endDate === state.date;
+      if (!validDate(state.endDate) || state.endDate < state.date) return false;
+      const bookingDates = bookingDatesForRange(state.date, state.endDate);
+      return bookingDates.length > 0 && bookingDates.length <= maxWorkingDaysForType();
+    }
     function timeRangeValid() {
       if (minimumStartTime(state.date) === "24:00") return false;
       if (state.allDay) return state.bookingType !== "Focus Room";
@@ -829,7 +863,17 @@
       $("#floorError").textContent = visible && !state.floor ? "Choose a floor for this location." : "";
       $("#bayError").textContent = visible && !state.bay ? "Choose a bay for this floor." : "";
       $("#typeError").textContent = visible && !state.bookingType ? "Choose a booking type." : "";
-      $("#dateError").textContent = visible && !validDate(state.date) ? "Choose a future weekday that is not a holiday." : "";
+      const maxDays = maxWorkingDaysForType();
+      const bookingDays = bookingDatesForRange(state.date, state.endDate).length;
+      $("#dateError").textContent = !visible || dateRangeIsValid()
+        ? ""
+        : !validDate(state.date)
+          ? "Choose a future weekday that is not a holiday."
+          : maxDays > 1 && (!validDate(state.endDate) || state.endDate < state.date)
+            ? "Choose an end date on or after the start date that is a working day."
+            : maxDays > 1 && bookingDays > maxDays
+              ? `${state.bookingType === "Desk" ? "Open-area" : "Meeting-room"} bookings can be up to ${maxDays} working days.`
+              : "Choose at least one working day.";
       $("#timeError").textContent = visible && !timeRangeValid()
         ? minimumStartTime(state.date) === "24:00"
           ? "No booking start times remain today. Choose another date."
@@ -839,7 +883,7 @@
         : "";
     }
     function formIsValid() {
-      return Boolean(state.location && state.floor && state.bay && state.bookingType && validDate(state.date) && timeRangeValid());
+      return Boolean(state.location && state.floor && state.bay && state.bookingType && dateRangeIsValid() && timeRangeValid());
     }
     function updateValidation() {
       state.floor = floorSelect.value;
@@ -848,6 +892,19 @@
       state.bookingType = typeSelect.value;
       syncCapacityOptions();
       state.capacity = state.bookingType === "Desk" ? 1 : Number(capacitySelect.value || state.capacity || 1);
+      const supportsDateRange = supportsMultiDayBooking();
+      if (!supportsDateRange) {
+        state.endDate = state.date;
+        state.selectingDateRangeEnd = false;
+      }
+      const calendarNote = $("#calendarNote");
+      if (calendarNote) {
+        calendarNote.textContent = supportsDateRange
+          ? state.selectingDateRangeEnd
+            ? `Choose an end date. Open area: up to 10 working days; meeting room: up to 5. Weekends and holidays are skipped.`
+            : `Choose a start date, then an end date for a repeated booking. Up to ${maxWorkingDaysForType()} working days.`
+          : "Weekends, past dates, and configured holidays are unavailable.";
+      }
       state.from = fromSelect.value;
       state.to = toSelect.value;
       const earliestStart = minimumStartTime(state.date);
@@ -899,14 +956,28 @@
         const dateObj = new Date(year, monthIndex, day);
         const weekend = dateObj.getDay() === 0 || dateObj.getDay() === 6;
         const disabled = !validDate(dateValue);
-        const classes = ["cal-day", weekend ? "weekend" : "", dateValue === today ? "today" : "", dateValue === state.date ? "selected" : ""].filter(Boolean).join(" ");
+        const inRange = state.endDate !== state.date && dateValue > state.date && dateValue <= state.endDate;
+        const classes = ["cal-day", weekend ? "weekend" : "", inRange ? "in-range" : "", dateValue === state.endDate && state.endDate !== state.date ? "range-end" : "", dateValue === today ? "today" : "", dateValue === state.date ? "selected" : ""].filter(Boolean).join(" ");
         cells += `<button type="button" class="${classes}" role="gridcell" data-date="${dateValue}" aria-label="${dateObj.toLocaleDateString("en-US")}" aria-pressed="${dateValue === state.date}" ${disabled ? "disabled" : ""}>${day}</button>`;
       }
-      calendar.innerHTML = `${initial}${cells}</div><p class="calendar-note">Weekends, past dates, and configured holidays are unavailable.</p>`;
+      const note = supportsMultiDayBooking()
+        ? state.selectingDateRangeEnd
+          ? "Choose an end date. Open area: up to 10 working days; meeting room: up to 5. Weekends and holidays are skipped."
+          : `Choose a start date, then an end date for a repeated booking. Up to ${maxWorkingDaysForType()} working days.`
+        : "Weekends, past dates, and configured holidays are unavailable.";
+      calendar.innerHTML = `${initial}${cells}</div><p class="calendar-note" id="calendarNote">${note}</p>`;
       $("#calPrev").addEventListener("click", () => shiftCalendar(-1));
       $("#calNext").addEventListener("click", () => shiftCalendar(1));
       calendar.querySelectorAll("[data-date]").forEach((button) => button.addEventListener("click", () => {
-        state.date = button.dataset.date;
+        const selectedDate = button.dataset.date;
+        if (supportsMultiDayBooking() && state.selectingDateRangeEnd && selectedDate >= state.date) {
+          state.endDate = selectedDate;
+          state.selectingDateRangeEnd = false;
+        } else {
+          state.date = selectedDate;
+          state.endDate = selectedDate;
+          state.selectingDateRangeEnd = supportsMultiDayBooking();
+        }
         state.from = state.date === localDate(new Date()) ? minimumStartTime(state.date) || "" : "09:00";
         fillStartTimeSelect(state.from);
         state.calendarMonth = new Date(`${state.date}T00:00:00`);
@@ -1200,18 +1271,28 @@
       const start = search.allDay && search.date === localDate(new Date()) ? localClockTime() : search.from;
       const end = search.allDay ? "23:59" : search.to;
 
-      const params = new URLSearchParams({
-        booking_date: search.date,
-        start_time: start,
-        end_time: end,
-        capacity: String(search.capacity || 1)
-      });
-      if (liveLocation?.id) params.set("location_id", String(liveLocation.id));
-      if (liveFloor?.id) params.set("floor_id", String(liveFloor.id));
-      if (exactBay?.id) params.set("bay_id", String(exactBay.id));
-
-      const available = await liveRequest(`/workspaces/available?${params}`);
-      const availableIds = new Set(available.map((workspace) => workspace.id));
+      const bookingDates = bookingDatesForRange(search.date, search.endDate || search.date);
+      const availabilityByDate = await Promise.all(bookingDates.map((bookingDate) => {
+        const params = new URLSearchParams({
+          booking_date: bookingDate,
+          start_time: start,
+          end_time: end,
+          capacity: String(search.capacity || 1)
+        });
+        if (liveLocation?.id) params.set("location_id", String(liveLocation.id));
+        if (liveFloor?.id) params.set("floor_id", String(liveFloor.id));
+        if (exactBay?.id) params.set("bay_id", String(exactBay.id));
+        return liveRequest(`/workspaces/available?${params}`);
+      }));
+      const availableIds = new Set(
+        availabilityByDate.length
+          ? availabilityByDate[0]
+            .filter((workspace) => availabilityByDate.every((available) =>
+              available.some((candidate) => candidate.id === workspace.id)
+            ))
+            .map((workspace) => workspace.id)
+          : []
+      );
       const availability = new Map();
       const bookedSlots = new Map();
 
@@ -1238,36 +1319,20 @@
       if (realItems.length !== selectedItems.length) {
         throw new Error("One or more selected spaces are not mapped to a live workspace record.");
       }
-      const bookings = await liveRequest("/bookings/batch", {
+      const bookingDates = bookingDatesForRange(search.date, search.endDate || search.date);
+      const multiDay = bookingDates.length > 1;
+      const bookings = await liveRequest(multiDay ? "/bookings/multi-day" : "/bookings/batch", {
         method: "POST",
         body: JSON.stringify({
           workspace_ids: realItems.map((item) => item.realWorkspaceId),
-          booking_date: search.date,
+          ...(multiDay ? { booking_dates: bookingDates } : { booking_date: search.date }),
           start_time: start,
           end_time: end,
           lunch: Boolean(search.lunch),
           snacks: Boolean(search.snacks)
         })
       });
-      return realItems.map((item, index) => {
-        const booking = bookings[index];
-        return {
-          bookingId: booking.id,
-          id: item.id,
-          realWorkspaceId: item.realWorkspaceId,
-          type: item.type,
-          name: item.realWorkspaceName || (item.type === "Desk" ? item.id : item.name),
-          date: search.date,
-          from: start,
-          to: end,
-          floor: search.floor,
-          bay: search.bay,
-          location: search.location,
-          bookingType: search.bookingType,
-          status: booking.status,
-          bookedAt: booking.created_at
-        };
-      });
+      return bookings;
     }
     function localClockTime() {
       const now = new Date();
@@ -1277,7 +1342,8 @@
     function getSearch() {
       return {
         location: state.location, floor: state.floor, bay: state.bay, bookingType: state.bookingType,
-        date: state.date, from: state.from, to: state.to, allDay: state.allDay, capacity: state.capacity,
+        date: state.date, endDate: state.endDate, bookingDates: bookingDatesForRange(state.date, state.endDate),
+        from: state.from, to: state.to, allDay: state.allDay, capacity: state.capacity,
         lunch: state.lunch, snacks: state.snacks
       };
     }
@@ -1385,7 +1451,10 @@
     }
     function renderSearchSummary() {
       const time = state.allDay ? `All Day${state.date === localDate(new Date()) ? ` (from ${localClockTime()})` : ""}` : `${state.from}-${state.to}`;
-      $("#searchSummary").textContent = `${state.location}  |  ${state.floor}  |  ${state.bay}  |  ${state.bookingType}  |  ${formatDate(state.date)}  |  ${time}`;
+      const dateLabel = state.endDate !== state.date
+        ? `${formatDate(state.date)} to ${formatDate(state.endDate)}`
+        : formatDate(state.date);
+      $("#searchSummary").textContent = `${state.location}  |  ${state.floor}  |  ${state.bay}  |  ${state.bookingType}  |  ${dateLabel}  |  ${time}`;
       const liveLocation = findLiveLocation(state.location);
       const liveFloor = findLiveFloor(liveLocation, state.floor);
       const bays = liveFloor?.bays?.map((bay) => bay.name) || getBays(state.location, state.floor);
@@ -1824,7 +1893,10 @@
       }
       const time = state.allDay ? "All Day" : `${state.from}-${state.to}`;
       const addons = [state.lunch && "Lunch", state.snacks && "Snacks"].filter(Boolean).join(", ") || "None";
-      $("#selectionSummary").innerHTML = `<strong>Selected:</strong> ${selected.map((id) => escapeHtml(selectionLabel(id))).join(", ")} <span> |  ${escapeHtml(formatDate(state.date))}  |  ${escapeHtml(time)}  |  Add-ons: ${escapeHtml(addons)}</span>`;
+      const dateLabel = state.endDate !== state.date
+        ? `${formatDate(state.date)} to ${formatDate(state.endDate)}`
+        : formatDate(state.date);
+      $("#selectionSummary").innerHTML = `<strong>Selected:</strong> ${selected.map((id) => escapeHtml(selectionLabel(id))).join(", ")} <span> |  ${escapeHtml(dateLabel)}  |  ${escapeHtml(time)}  |  Add-ons: ${escapeHtml(addons)}</span>`;
       $("#bookNow").disabled = false;
     }
     function bindArea(node) {
@@ -1849,7 +1921,7 @@
       ["Location", state.location], ["Floor / Bay", `${state.floor} / ${state.bay}`],
       ["Booking type", state.bookingType], ["Workspace(s)", selected.map(selectionLabel).join(", ")],
       ["Backend workspace record ID(s)", backendWorkspaceIds.join(", ") || "Not mapped"],
-        ["Date", formatDate(state.date)], ["Time", time],
+        ["Date", state.endDate !== state.date ? `${formatDate(state.date)} to ${formatDate(state.endDate)}` : formatDate(state.date)], ["Time", time],
         ["Add-ons", [state.lunch && "Lunch", state.snacks && "Snacks"].filter(Boolean).join(", ") || "None"]
       ];
       $("#confirmDetails").innerHTML = lines.map(([key, value]) => `<dt>${escapeHtml(key)}</dt><dd>${escapeHtml(value)}</dd>`).join("");
@@ -1874,7 +1946,10 @@
         renderFloorPlan();
         renderAvailabilityCount();
         renderSelectionSummary();
-        showToast(`Booking confirmed for ${ids}.`);
+        const dateLabel = state.endDate !== state.date
+          ? `${formatDate(state.date)} to ${formatDate(state.endDate)}`
+          : formatDate(state.date);
+        showToast(`Booking confirmed for ${ids} on ${dateLabel}.`);
       } catch (error) {
         $("#bookingFeedback").textContent = error.message;
         $("#bookingFeedback").classList.add("error");

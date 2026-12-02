@@ -37,10 +37,13 @@ export default function FloorMapPage() {
         const location = hierarchy.find((item) => item.name === criteria.location)
         const floor = location?.floors?.find((item) => item.name === criteria.floor)
         const bay = floor?.bays?.find((item) => item.name === criteria.bay)
-        const items = await request('/recommendations', {
+        const dates = Array.isArray(criteria.bookingDates) && criteria.bookingDates.length
+          ? criteria.bookingDates
+          : [criteria.date || bookingDate]
+        const results = await Promise.all(dates.map((date) => request('/recommendations', {
           method: 'POST',
           body: JSON.stringify({
-            booking_date: criteria.date || bookingDate,
+            booking_date: date,
             start_time: criteria.allDay ? '09:00:00' : `${criteria.from || '09:00'}:00`,
             end_time: criteria.allDay ? '17:00:00' : `${criteria.to || '17:00'}:00`,
             location_id: location?.id || null,
@@ -49,10 +52,13 @@ export default function FloorMapPage() {
             workspace_type: criteria.bookingType?.toLowerCase() || null,
             capacity: criteria.capacity || 1,
             required_facilities: [],
-            limit: 3
+            limit: 50
           })
-        })
-        setRecommendations(items)
+        })))
+        const items = results[0].filter((item) =>
+          results.every((result) => result.some((candidate) => candidate.workspace.id === item.workspace.id))
+        )
+        setRecommendations(items.slice(0, 3))
       } catch {
         setRecommendations([])
       } finally {
@@ -156,18 +162,23 @@ export default function FloorMapPage() {
     const criteria = assistantCriteria || searchCriteria || {}
     const today = new Date()
     const bookingDate = criteria.booking_date || criteria.date || `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+    const bookingDates = Array.isArray(criteria.bookingDates) && criteria.bookingDates.length
+      ? criteria.bookingDates
+      : [bookingDate]
     try {
-      await request('/bookings', {
+      await request(bookingDates.length > 1 ? '/bookings/multi-day' : '/bookings', {
         method: 'POST',
         body: JSON.stringify({
-          workspace_id: item.workspace.id,
-          booking_date: bookingDate,
+          ...(bookingDates.length > 1
+            ? { workspace_ids: [item.workspace.id], booking_dates: bookingDates }
+            : { workspace_id: item.workspace.id, booking_date: bookingDate }),
           start_time: criteria.allDay ? '09:00:00' : `${criteria.start_time || criteria.from || '09:00'}${criteria.start_time?.includes(':') ? '' : ':00'}`,
           end_time: criteria.allDay ? '17:00:00' : `${criteria.end_time || criteria.to || '17:00'}${criteria.end_time?.includes(':') ? '' : ':00'}`
         })
       })
       setRecommendations((current) => current.filter((entry) => entry.workspace.id !== item.workspace.id))
-      setAssistantMessages((messages) => [...messages, { role: 'assistant', text: `Booked ${item.workspace.name} successfully for ${bookingDate}.` }])
+      const dateLabel = bookingDates.length > 1 ? `${bookingDates[0]} through ${bookingDates.at(-1)}` : bookingDate
+      setAssistantMessages((messages) => [...messages, { role: 'assistant', text: `Booked ${item.workspace.name} successfully for ${dateLabel}.` }])
       window.dispatchEvent(new CustomEvent('flexdesk-recommendation-booked', { detail: item }))
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : 'Unable to reserve this workspace.'

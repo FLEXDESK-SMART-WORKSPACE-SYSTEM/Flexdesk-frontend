@@ -11,6 +11,7 @@ function futureDate() {
 async function mockEmployeeApi(page, {
   bookings = [],
   onCancel = () => {},
+  onAvailability = () => {},
   preferredLocation = '',
   hierarchy = [{
     id: 1,
@@ -21,6 +22,7 @@ async function mockEmployeeApi(page, {
       bays: [{
         id: 3,
         name: 'Open Area',
+        type: 'open',
         workspaces: [{
           id: 4,
           name: 'E2E Desk',
@@ -59,6 +61,28 @@ async function mockEmployeeApi(page, {
     }
     if (path === '/locations/hierarchy' && request.method() === 'GET') {
       await route.fulfill({ json: hierarchy })
+      return
+    }
+    if (path === '/workspaces/available' && request.method() === 'GET') {
+      onAvailability(new URL(request.url()).searchParams.get('booking_date'))
+      await route.fulfill({
+        json: [{
+          id: 4,
+          bay_id: 3,
+          name: 'E2E Desk',
+          workspace_type: 'desk',
+          capacity: 1,
+          has_monitor: false,
+          has_power: true,
+          has_window: false,
+          is_quiet: false,
+          status: 'available'
+        }]
+      })
+      return
+    }
+    if (path === '/recommendations' && request.method() === 'POST') {
+      await route.fulfill({ json: [] })
       return
     }
     if (path === '/preferences' && request.method() === 'GET') {
@@ -198,4 +222,64 @@ test('employee saves a preferred location and new bookings preselect it', async 
   await expect(locationSearch).toHaveValue('Chennai- Olympia Pinnacle')
   await page.reload()
   await expect(locationSearch).toHaveValue('Bengaluru')
+})
+
+test('open-area availability checks every working day in the selected range', async ({ page }) => {
+  const holidays = new Set(['2026-12-25', '2027-01-01'])
+  const bookingDates = []
+  const date = new Date()
+  while (bookingDates.length < 3) {
+    const value = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+    if (date.getDay() !== 0 && date.getDay() !== 6 && !holidays.has(value)) bookingDates.push(value)
+    date.setDate(date.getDate() + 1)
+  }
+  const checkedDates = []
+  const hierarchy = [{
+    id: 1,
+    name: 'Bengaluru',
+    floors: [{
+      id: 11,
+      name: 'Hebbal - 6th floor',
+      bays: [{
+        id: 111,
+        name: 'Open Area',
+        type: 'open',
+        workspaces: [{ id: 4, name: 'E2E Desk', type: 'desk', capacity: 1 }]
+      }]
+    }]
+  }]
+  await mockEmployeeApi(page, {
+    hierarchy,
+    onAvailability: (bookingDate) => checkedDates.push(bookingDate)
+  })
+  await page.addInitScript((user) => {
+    sessionStorage.setItem('flexdesk_token', 'e2e-session-token')
+    sessionStorage.setItem('flexdesk_user', JSON.stringify(user))
+  }, employee)
+
+  await page.goto('/availability-floor-map.html')
+  const locationSearch = page.locator('#locationSearch')
+  await locationSearch.fill('Bengaluru')
+  await page.locator('#floorSelect').selectOption({ label: 'Hebbal - 6th floor' })
+  const selectCalendarDate = async (value) => {
+    for (let month = 0; month < 3; month += 1) {
+      const day = page.locator('#calendar').locator(`[data-date="${value}"]`)
+      if (await day.count()) {
+        await day.click()
+        return
+      }
+      await page.locator('#calNext').click()
+    }
+    throw new Error(`Could not find ${value} in the calendar.`)
+  }
+  await selectCalendarDate(bookingDates[0])
+  await expect(page.locator('#calendarNote')).toContainText('Choose an end date')
+  await selectCalendarDate(bookingDates[2])
+  await page.getByLabel('All Day').check()
+  await expect(page.locator('#calendarNote')).toContainText('Choose a start date')
+  await page.getByRole('button', { name: 'Check Availability' }).click()
+
+  await expect(page.locator('#searchSummary')).toContainText('to')
+  await expect.poll(() => checkedDates.length).toBe(bookingDates.length)
+  expect([...new Set(checkedDates)].sort()).toEqual(bookingDates)
 })
